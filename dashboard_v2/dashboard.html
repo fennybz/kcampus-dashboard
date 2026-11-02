@@ -481,6 +481,13 @@ table.heat .kc-up { color: var(--ok); } table.heat .kc-down { color: var(--bad);
 .raw-pager { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 10px; }
 .raw-pager button:disabled { opacity: .4; cursor: default; }
 @media (max-width: 560px) { .raw-ctl label { flex: 1 1 100%; } }
+/* Sales-only mode (no profit or food-cost estimates) */
+.sales-only { display: none; }
+.no-costs .sales-only { display: revert; }
+.no-costs .cost-only, .no-costs #card-money .kc-assume, .no-costs .kc-stat[data-est="true"] { display: none !important; }
+.no-costs #month-table th:nth-child(n+6):nth-child(-n+8), .no-costs #month-table td:nth-child(n+6):nth-child(-n+8),
+.no-costs #outlet-money-table th:nth-child(n+6):nth-child(-n+8), .no-costs #outlet-money-table td:nth-child(n+6):nth-child(-n+8) { display: none; }
+.no-costs #ch-waterfall { display: none !important; }
 
 </style>
 </head>
@@ -797,7 +804,7 @@ table.heat .kc-up { color: var(--ok); } table.heat .kc-down { color: var(--bad);
   <section id="money" class="kc-page" data-page="money" hidden>
     <div class="kc-grid">
       <div class="kc-card kc-wide" id="card-money">
-        <h3>From sales to estimated profit</h3>
+        <h3 class="cost-only">From sales to estimated profit</h3><h3 class="sales-only">Gross sales, discounts and net sales</h3>
         <p class="kc-note" id="money-note" data-source="sales"></p>
         <div class="kc-assume">
           <div class="kc-field"><label for="kc-food">Food cost, % of net sales</label><input id="kc-food" type="number" min="0" max="100" step="1"></div>
@@ -809,13 +816,13 @@ table.heat .kc-up { color: var(--ok); } table.heat .kc-down { color: var(--bad);
       </div>
       <div class="kc-card kc-wide" id="card-money-week">
         <h3>Net sales and discounts by week</h3>
-        <p class="kc-note">Bars: net sales (left axis). Line: discounts given (right axis). Hover a week for gross sales and estimated profit.</p>
+        <p class="kc-note">Bars: net sales (left axis). Line: discounts given (right axis). Hover a week for gross sales.</p>
         <div class="kc-chart" id="ch-money-week" data-source="sales"></div>
       </div>
       <div class="kc-card kc-wide" id="card-month">
         <h3>Monthly statement</h3>
         <div class="dl-row"><button type="button" class="kc-btn" id="dl-month">Download monthly statement (CSV)</button><button type="button" class="kc-btn" id="dl-outlet">Download outlet statement (CSV)</button><button type="button" class="kc-btn" id="dl-lines">Download all sales lines (CSV)</button></div>
-        <p class="kc-note">For bookkeeping. Gross is before discounts; net is what the university reports as Total Merchant Sale. Food cost, fees and profit are estimates from the assumptions above.</p>
+        <p class="kc-note">For bookkeeping. Gross is before discounts; net is what the university reports as Total Merchant Sale. <span class="cost-only">Food cost, fees and profit are estimates from the assumptions above.</span></p>
         <div class="kc-tablewrap" data-source="sales">
           <table class="kc-table" id="month-table">
             <thead><tr>
@@ -1011,6 +1018,9 @@ table.heat .kc-up { color: var(--ok); } table.heat .kc-down { color: var(--bad);
     window.KCSITE.asOf = raw.asOf || '';
     st.rows = window.KCSITE.base; st.status = 'ok';
   } catch (e) { console.error(e); st.status = 'error'; }
+  // Profit / food-cost estimates are switched off for now (sales figures only). Set to true to bring them back.
+  window.KC_SHOW_COSTS = false;
+  if (!window.KC_SHOW_COSTS) document.documentElement.classList.add('no-costs');
   // theme
   try { const th = localStorage.getItem('kc.theme'); if (th === 'dark' || th === 'light') document.documentElement.setAttribute('data-theme', th); } catch (e) { /* ignore */ }
 })();
@@ -2635,7 +2645,7 @@ table.heat .kc-up { color: var(--ok); } table.heat .kc-down { color: var(--bad);
     if (document.activeElement !== fees) fees.value = fe;
     const [tot] = KC.finance(rows, () => 'all', fc, fe);
     const t = tot || { gross: 0, disc: 0, net: 0, food: 0, fees: 0, profit: 0, discRate: 0, upg: 0 };
-    $('money-note').textContent = 'Selected dates: ' + KC.describeFilters(p).replace('none (all data)', 'all outlets and items') + '. Solid figures come from the university\'s sales file; faded ones are estimates from your assumptions.';
+    $('money-note').textContent = 'Selected dates: ' + KC.describeFilters(p).replace('none (all data)', 'all outlets and items') + '. ' + (window.KC_SHOW_COSTS ? 'Solid figures come from the university\'s sales file; faded ones are estimates from your assumptions.' : 'All figures come from the university\'s sales file.');
     const stats = $('money-stats'); stats.replaceChildren();
     [['Gross sales', KC.fmt.usd(t.gross), 'before discounts', false], ['Discounts', '−' + KC.fmt.usd(t.disc), KC.fmt.pct(t.discRate) + ' of gross', false], ['Net sales', KC.fmt.usd(t.net), 'incl. ' + KC.fmt.usd(t.upg) + ' upgrades & add-ons', false],
       ['Food cost (est.)', '−' + KC.fmt.usd(t.food), fc + '% of net', true], ['Campus fees (est.)', '−' + KC.fmt.usd(t.fees), fe + '% of net', true], ['Gross profit (est.)', KC.fmt.usd(t.profit), KC.fmt.pct0(t.net ? t.profit / t.net : 0) + ' of net · before labor & rent', true]]
@@ -2647,11 +2657,11 @@ table.heat .kc-up { color: var(--ok); } table.heat .kc-down { color: var(--bad);
       { label: 'Food (est.)', value: t.food, kind: 'sub', estimate: true, note: fc + '% of net sales' },
       { label: 'Fees (est.)', value: t.fees, kind: 'sub', estimate: true, note: fe + '% of net sales' },
       { label: 'Gross profit', value: t.profit, kind: 'total', estimate: true, note: 'Before labor, rent and other costs' },
-    ].filter((s) => !(s.label.startsWith('Fees') && !t.fees)), { fmt: KC.fmt.usd, axisFmt: KC.fmt.big$, valFmt: compact$ });
+    ].filter((s) => !(s.label.startsWith('Fees') && !t.fees)).filter((s) => window.KC_SHOW_COSTS || !s.estimate), { fmt: KC.fmt.usd, axisFmt: KC.fmt.big$, valFmt: compact$ });
     const wk = KC.finance(rows, (r) => KC.weekOf(r.date), fc, fe).sort((a, b) => (a.key < b.key ? -1 : 1));
     const fullSet = new Set(KC.fullWeeks(rows));
     C.combo($('ch-money-week'), wk.map((w) => ({ label: KC.fmt.dateShort(w.key), full: 'Week of ' + KC.weekLabel(w.key), bar: w.net, line: w.disc, faded: !fullSet.has(w.key),
-      tip: [{ color: C.series(0), text: 'Net sales ' + KC.fmt.usd(w.net) }, { color: C.series(1), text: 'Discounts ' + KC.fmt.usd(w.disc) + ' (' + KC.fmt.pct(w.discRate) + ')' }, { text: 'Gross ' + KC.fmt.usd(w.gross) }, { text: 'Gross profit (est.) ' + KC.fmt.usd(w.profit) }] })),
+      tip: [{ color: C.series(0), text: 'Net sales ' + KC.fmt.usd(w.net) }, { color: C.series(1), text: 'Discounts ' + KC.fmt.usd(w.disc) + ' (' + KC.fmt.pct(w.discRate) + ')' }, { text: 'Gross ' + KC.fmt.usd(w.gross) }].concat(window.KC_SHOW_COSTS ? [{ text: 'Gross profit (est.) ' + KC.fmt.usd(w.profit) }] : []) })),
       { barFmt: KC.fmt.usd, barAxis: KC.fmt.big$, lineFmt: KC.fmt.usd, lineAxis: compact$ });
     const cols = [
       { col: 'gross', num: true, fmt: KC.fmt.usd2 }, { col: 'disc', num: true, fmt: KC.fmt.usd2 }, { col: 'net', num: true, fmt: KC.fmt.usd2 },
@@ -2684,7 +2694,7 @@ table.heat .kc-up { color: var(--ok); } table.heat .kc-down { color: var(--bad);
       'Source: the university\'s weekly merchant sales report. Net sales = "Total Merchant Sale" = subtotal minus merchant discount.',
       'Sales tax is not in the file, so none of these figures include it.',
       'Item options (2-slice pizza, premium curry, extras) are sold as upcharges and are included in gross and net sales.',
-      'Food cost, campus fees and gross profit are estimates from the percentages above, not from your books. Labor, rent and other operating costs are not included.',
+      window.KC_SHOW_COSTS ? 'Food cost, campus fees and gross profit are estimates from the percentages above, not from your books. Labor, rent and other operating costs are not included.' : 'These are sales figures only. Costs (food, labor, fees, rent) are not in the university file and are not estimated here.',
       (() => { const oe = KC.optEstimate(rows); return oe.weeks.length ? 'Upgrade and add-on revenue is missing for the weeks of ' + oe.weeks.map((w) => KC.fmt.dateShort(w)).join(', ') + ' because those weeks came from the Streamlit export, which dropped them. Estimated shortfall about ' + KC.fmt.usd(oe.missing) + ' (' + KC.fmt.pct0(oe.share) + ' on top of item prices). Reload those weeks from the university\'s raw files before closing the books.' : 'Upgrade and add-on revenue is included for every week.'; })(),
       gaps.length ? 'Missing from these figures: ' + gaps.map((g) => KC.fmt.dateShort(g[0]) + '–' + KC.fmt.dateShort(g[1])).join(', ') + ' (no file loaded). Totals for that period will be understated if the restaurant traded.' : 'Every weekday in the selected range has data.',
       'Weekly totals follow the university\'s Friday-to-Thursday weeks; the monthly statement uses calendar months.',
@@ -3787,13 +3797,15 @@ table.heat .kc-up { color: var(--ok); } table.heat .kc-down { color: var(--bad);
     const m = KC.finance(rows, (r) => KC.monthOf(r.date), p.foodCost, p.fees).sort((a, b) => (a.key < b.key ? -1 : 1));
     const head = ['Month', 'Gross sales', 'Discounts', 'Net sales', 'Upgrades & add-ons', 'Food cost (est. ' + p.foodCost + '%)', 'Campus fees (est. ' + p.fees + '%)', 'Gross profit (est.)', 'Items sold', 'Days with sales'];
     const body = m.map((d) => [d.key, d.gross.toFixed(2), d.disc.toFixed(2), d.net.toFixed(2), d.upg.toFixed(2), d.food.toFixed(2), d.fees.toFixed(2), d.profit.toFixed(2), d.items, d.days]);
-    save('kalachandjis-monthly-statement-' + stamp() + '.csv', csv([head].concat(body)));
+    const keep = (r) => (window.KC_SHOW_COSTS ? r : r.filter((_, i) => i < 5 || i > 7));
+    save('kalachandjis-monthly-statement-' + stamp() + '.csv', csv([head].concat(body).map(keep)));
   });
   $('dl-outlet').addEventListener('click', () => {
     const { p, rows } = current();
     const m = KC.finance(rows, (r) => r.outlet, p.foodCost, p.fees).sort((a, b) => b.net - a.net);
     const head = ['Outlet', 'Gross sales', 'Discounts', 'Discount rate', 'Net sales', 'Food cost (est.)', 'Campus fees (est.)', 'Gross profit (est.)', 'Items sold'];
-    save('kalachandjis-outlet-statement-' + stamp() + '.csv', csv([head].concat(m.map((d) => [d.key, d.gross.toFixed(2), d.disc.toFixed(2), (d.discRate * 100).toFixed(2) + '%', d.net.toFixed(2), d.food.toFixed(2), d.fees.toFixed(2), d.profit.toFixed(2), d.items]))));
+    const keepO = (r) => (window.KC_SHOW_COSTS ? r : r.filter((_, i) => i < 5 || i > 7));
+    save('kalachandjis-outlet-statement-' + stamp() + '.csv', csv(([head].concat(m.map((d) => [d.key, d.gross.toFixed(2), d.disc.toFixed(2), (d.discRate * 100).toFixed(2) + '%', d.net.toFixed(2), d.food.toFixed(2), d.fees.toFixed(2), d.profit.toFixed(2), d.items]))).map(keepO)));
   });
   $('dl-lines').addEventListener('click', () => {
     const { rows } = current();
