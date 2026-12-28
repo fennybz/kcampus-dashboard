@@ -21,6 +21,7 @@ import base64
 import hashlib
 import hmac
 import json
+import re
 import time
 import urllib.request
 from collections import OrderedDict
@@ -46,16 +47,20 @@ def secret(*names):
     except Exception:
         return ""
     for n in names:
+        # exact name, or any capitalisation (admin_password, Admin_Password...)
         try:
-            if n in sec and isinstance(sec[n], str) and sec[n].strip():
-                return sec[n].strip()
+            for k in list(sec.keys()):
+                v = sec[k]
+                if k.lower() == n.lower() and isinstance(v, (str, int, float)) and not isinstance(v, bool) and str(v).strip():
+                    return str(v).strip()  # a number without quotes (ADMIN_PASSWORD = 12345) counts too
         except Exception:
             pass
+        # inside a section, e.g. [supabase] url = ... or [admin] password = ...
         try:
-            sub = sec.get("supabase", {})
-            short = n.lower().replace("supabase_", "")
-            if short in sub and str(sub[short]).strip():
-                return str(sub[short]).strip()
+            for sect, short in (("supabase", n.lower().replace("supabase_", "")), ("admin", n.lower().replace("admin_", ""))):
+                sub = sec.get(sect, {})
+                if short in sub and str(sub[short]).strip():
+                    return str(sub[short]).strip()
         except Exception:
             pass
     return ""
@@ -82,19 +87,28 @@ def sb_get(url, key, path):
 
 
 @st.cache_data(ttl=300, show_spinner=False)
+def _table_check(url, key):
+    sb_get(url, key, "/rest/v1/kc_dashboard_weeks?select=id&limit=1")  # raises on failure, and failures are not cached
+    return True
+
+
 def table_ready(url, key):
-    """True if supabase_setup.sql has been run (the dashboard table answers), else an error text."""
+    """True if supabase_setup.sql has been run (the dashboard table answers), else an error text.
+    Only a success is remembered, so one slow moment doesn't switch off shared uploads for 5 minutes."""
     try:
-        sb_get(url, key, "/rest/v1/kc_dashboard_weeks?select=id&limit=1")
-        return True
+        return _table_check(url, key)
     except urllib.error.HTTPError as e:
-        return "Supabase answered %s. Run supabase_setup.sql in the SQL Editor (it creates the kc_dashboard_weeks table)." % e.code
-    except Exception as e:  # network, DNS
-        return "Couldn't reach Supabase (%s). Check SUPABASE_URL." % type(e).__name__
+        if e.code == 404:
+            return "Supabase can't find the kc_dashboard_weeks table. Run supabase_setup.sql in the SQL Editor."
+        return "Supabase answered %s just now. Shared uploads may fail; refresh in a minute." % e.code
+    except Exception as e:  # network, DNS, timeout
+        return "Couldn't reach Supabase just now (%s). Refresh in a minute before uploading." % type(e).__name__
 
 
 # ---------------------------------------------------------------- admin login
 ADMIN_PASSWORD = secret("ADMIN_PASSWORD")
+# The Supabase upload PIN, kept in Secrets and handed only to logged-in admins, so they are never asked for it.
+UPLOAD_PIN = secret("UPLOAD_PIN")
 
 
 def _sign(exp):
@@ -216,11 +230,123 @@ def strip_for_viewer(rows):
     return sorted(out, key=lambda r: r["date"])
 
 
+# ---------------------------------------------------------------- the old app's uploads
+# The original Streamlit app (app.py) saves weekly files in its own tables, `uploads` and `sales`.
+# Read those too, so a week uploaded in either app shows up here. They fill only days this
+# dashboard doesn't already have; a file uploaded here still replaces those days.
+def _num(v):
+    try:
+        return float(v) if v is not None and v != "" else 0.0
+    except (TypeError, ValueError):
+        return 0.0
+
+
+def sb_get_all(url, key, path, page=1000):
+    out, off = [], 0
+    sep = "&" if "?" in path else "?"
+    while True:
+        part = sb_get(url, key, "%s%slimit=%d&offset=%d" % (path, sep, page, off))
+        out += part
+        if len(part) < page:
+            return out
+        off += page
+
+
 @st.cache_data(ttl=300, show_spinner=False, max_entries=4)
-def viewer_html(url, key, version):
+def old_app_rows(url, keys):
+    """Returns (rows in this dashboard's columns, info). Keys are tried in order; none is ever sent to a browser."""
+    info = {"files": 0, "error": ""}
+    ups, used, last = None, None, None
+    for k in keys:
+        if not k:
+            continue
+        try:
+            ups = sb_get(url, k, "/rest/v1/uploads?select=id,filename,uploaded_at&is_active=eq.true&order=uploaded_at.asc")
+            used = k
+            break
+        except urllib.error.HTTPError as e:
+            last = e
+        except Exception as e:
+            last = e
+    if ups is None:
+        if isinstance(last, urllib.error.HTTPError) and last.code == 404:
+            return [], info  # no old-app tables in this project
+        info["error"] = "%s" % (getattr(last, "code", "") or type(last).__name__)
+        return [], info
+    cols = "sales_date,outlet,menu_category,product,row_type,raw_quantity,primary_units,unit_price,gross_sales,discount,net_sales"
+    per_day = {}  # date -> rows from the newest old-app upload covering it
+    for u in ups:
+        try:
+            raw = sb_get_all(url, used, "/rest/v1/sales?select=%s&upload_id=eq.%s&order=sales_date.asc" % (cols, u["id"]))
+        except Exception as e:
+            info["error"] = "%s" % (getattr(e, "code", "") or type(e).__name__)
+            continue
+        info["files"] += 1
+        days = {}
+        for r in raw:
+            d = str(r.get("sales_date") or "")[:10]
+            if len(d) == 10:
+                days.setdefault(d, []).append(r)
+        per_day.update(days)  # uploads come oldest first, so newer files win
+    cat_of = {}
+    for d, rs in per_day.items():
+        for r in rs:
+            if r.get("row_type") != "Modifier" and r.get("product"):
+                cat_of.setdefault((r.get("product") or "").strip(), (r.get("menu_category") or "").strip())
+    rows = []
+    for d, rs in per_day.items():
+        for r in rs:
+            outlet = (r.get("outlet") or "").strip()
+            prod = (r.get("product") or "").strip()
+            chan = "Main Outlet" if re.match(r"(?i)kalachandji", outlet) else "Vending"
+            base = {"date": d, "outlet": outlet, "channel": chan, "src": "export", "qty": _num(r.get("raw_quantity")),
+                    "unit_price": _num(r.get("unit_price")), "gross": _num(r.get("gross_sales")),
+                    "discount": _num(r.get("discount")), "net": _num(r.get("net_sales"))}
+            if r.get("row_type") == "Modifier":
+                m = re.match(r"^(.*) \(with (.*)\)$", prod)  # old app writes add-ons as "Naan (with Paneer Bowl)"
+                choice, parent = (m.group(1).strip(), m.group(2).strip()) if m else (prod, prod)
+                rows.append({**base, "category": cat_of.get(parent, "Extras"), "product": parent, "row_type": "Modifier",
+                             "mod_group": "Extras", "mod_choice": choice, "mod_class": "Add-on", "units": 0})
+            elif prod:
+                rows.append({**base, "category": (r.get("menu_category") or "").strip() or "Other", "product": prod,
+                             "row_type": "Primary", "mod_group": None, "mod_choice": None, "mod_class": None,
+                             "units": _num(r.get("primary_units")) or base["qty"]})
+    if per_day:
+        ds = sorted(per_day)
+        info["first"], info["last"] = ds[0], ds[-1]
+    return rows, info
+
+
+def with_old_rows(rows, old):
+    """Add old-app rows for days the built-in data doesn't cover."""
+    have = {r["date"] for r in rows}
+    extra = [r for r in old if r["date"] not in have]
+    return sorted(rows + extra, key=lambda r: r["date"]), sorted({r["date"] for r in extra})
+
+
+@st.cache_data(ttl=300, show_spinner=False, max_entries=4)
+def admin_html(version, url, keys):
+    head, data, tail = split_page(_page_html(version))
+    rows = decode(data)
+    added = []
+    if url:
+        old, _ = old_app_rows(url, keys)
+        rows, added = with_old_rows(rows, old)
+    if added:
+        data = encode(rows, data)
+        data["asOf"] = max(r["date"] for r in rows)
+        return head + json.dumps(data, separators=(",", ":")).replace("</", "<\\/") + tail, added
+    return _page_html(version), added
+
+
+@st.cache_data(ttl=300, show_spinner=False, max_entries=4)
+def viewer_html(url, key, version, keys=()):
     head, data, tail = split_page(_page_html(version))
     rows = decode(data)
     note = ""
+    if url and keys:
+        old, _ = old_app_rows(url, keys)
+        rows, _added = with_old_rows(rows, old)
     if url and key:
         try:
             ups = sb_get(url, key, "/rest/v1/kc_dashboard_weeks?select=id,uploaded_at,packed&order=uploaded_at.asc")
@@ -248,11 +374,26 @@ elif role in ("service_role", "secret"):
     url = key = ""
 else:
     ok = table_ready(url, key)
-    if ok is True:
-        cfg = {"url": url.rstrip("/"), "anonKey": key}
-    else:
+    # Keep the shared database switched on even if the check stumbled: the page then saves to it or says loudly that it couldn't.
+    cfg = {"url": url.rstrip("/"), "anonKey": key}
+    if ok is not True:
         notes.append(("warning", ok))
-        url = key = ""
+# Keys for reading the old app's tables on the server: the anon key, plus (optional) the old app's own
+# SUPABASE_KEY copied in as OLD_APP_SUPABASE_KEY if its tables don't allow the anon key. Never sent to browsers.
+# Off unless READ_OLD_APP = "true" is set in Secrets (the old app is retired; dashboard_v2 is the one to use).
+OLD_KEYS = tuple(k for k in (key, secret("OLD_APP_SUPABASE_KEY")) if k) if secret("READ_OLD_APP").lower() in ("1", "true", "yes") else ()
+if url and OLD_KEYS:
+    _old, _old_info = old_app_rows(url, OLD_KEYS)
+    _have = {r["date"] for r in decode(split_page(page_html())[1])}
+    _new_days = sorted({r["date"] for r in _old if r["date"] not in _have})
+    if _new_days:
+        notes.append(("info", "Also showing %d day%s uploaded in the old app (%s to %s). Those files leave out size upgrades and premium curries; "
+                      "add the same weekly file here (Data & uploads) for full detail." % (len(_new_days), "" if len(_new_days) == 1 else "s", _new_days[0], _new_days[-1])))
+    if _old_info.get("error"):
+        notes.append(("warning", "Couldn't read the old app's uploads (Supabase answered %s). Copy the old app's SUPABASE_KEY into this app's Secrets "
+                      "as OLD_APP_SUPABASE_KEY; it stays on the server." % _old_info["error"]))
+if cfg and not UPLOAD_PIN:
+    notes.append(("info", "Tip: add UPLOAD_PIN to this app's Secrets (the PIN you set in supabase_setup.sql) and admins won't be asked for a PIN when uploading."))
 notes = notes if is_admin else []  # visitors don't need setup messages
 
 st.markdown(
@@ -273,6 +414,45 @@ st.markdown(
 for kind, text in notes:
     getattr(st, kind)(text)
 
+# ---------------------------------------------------------------- admin login page
+if not is_admin and st.query_params.get("login") == "1":
+    st.markdown(
+        """<style>
+          .block-container, [data-testid="stMainBlockContainer"] { padding: 9vh 16px 40px !important; }
+          .st-key-kc_login { max-width: 400px; margin: 0 auto; background: var(--secondary-background-color, #f6f8fc);
+            border-radius: 18px; padding: 28px 26px 22px; }
+          .st-key-kc_login h2 { font-size: 1.35rem; margin: 0 0 4px; }
+        </style>""",
+        unsafe_allow_html=True,
+    )
+    with st.container(key="kc_login"):
+        st.markdown("## 🔒 Admin login")
+        st.caption("Kalachandji's campus sales dashboard")
+        if not ADMIN_PASSWORD:
+            st.warning(
+                "Admin login isn't set up yet. In Streamlit, open this app's **Settings › Secrets**, "
+                "add this line under your Supabase lines, then click **Save**:\n\n"
+                '`ADMIN_PASSWORD = "your passphrase"`\n\n'
+                "Keep the quote marks. The app restarts on its own; then come back to this page."
+            )
+        else:
+            with st.form("login", clear_on_submit=True, border=False):
+                pw = st.text_input("Password", type="password", placeholder="Enter the admin password")
+                go = st.form_submit_button("Log in", type="primary", use_container_width=True)
+            if go:
+                if pw.strip() and hmac.compare_digest(pw.strip().encode(), ADMIN_PASSWORD.encode()):
+                    st.session_state.admin = True
+                    st.query_params.clear()
+                    st.query_params["s"] = make_token()
+                    st.rerun()
+                else:
+                    time.sleep(1.5)  # slow down guessing
+                    st.error("That password didn't match. It's case-sensitive: check it against ADMIN_PASSWORD in the app's Secrets.")
+        if st.button("← Back to the dashboard", key="back"):
+            st.query_params.clear()
+            st.rerun()
+    st.stop()
+
 # Admin login / logout button, pinned bottom-left over the dashboard's sidebar
 with st.container(key="kc_admin"):
     if is_admin:
@@ -281,28 +461,17 @@ with st.container(key="kc_admin"):
             st.query_params.clear()
             st.rerun()
     else:
-        with st.popover("🔒 Admin login"):
-            if not ADMIN_PASSWORD:
-                st.caption("Admin login is off. Add ADMIN_PASSWORD to this app's Secrets to turn it on.")
-            else:
-                with st.form("login", clear_on_submit=True, border=False):
-                    pw = st.text_input("Admin password", type="password")
-                    go = st.form_submit_button("Log in", type="primary")
-                if go:
-                    if hmac.compare_digest(pw.encode(), ADMIN_PASSWORD.encode()):
-                        st.session_state.admin = True
-                        st.query_params["s"] = make_token()
-                        st.rerun()
-                    else:
-                        time.sleep(1.5)  # slow down guessing
-                        st.error("Wrong password.")
+        if st.button("🔒 Admin login", key="login_btn"):
+            st.query_params["login"] = "1"
+            st.rerun()
 
 if is_admin:
-    html = page_html()
-    inject = '<script>window.KC_ROLE = "admin";</script>\n'
+    html, _added = admin_html(page_version(), url, OLD_KEYS)
+    inject = '<script>window.KC_ROLE = "admin"; window.KC_SHARED_ONLY = true;%s</script>\n' % (
+        (" window.KC_UPLOAD_PIN = %s;" % json.dumps(UPLOAD_PIN).replace("</", "<\\/")) if UPLOAD_PIN else "")
     if cfg:
         inject += "<script>window.KC_SUPABASE = %s;</script>\n" % json.dumps(cfg)
     html = html.replace(MARKER, inject + MARKER, 1)
 else:
-    html, _note = viewer_html(url, key, page_version())
+    html, _note = viewer_html(url, key, page_version(), OLD_KEYS)
 components.html(html, height=900, scrolling=True)

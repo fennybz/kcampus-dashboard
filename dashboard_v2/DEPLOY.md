@@ -59,7 +59,7 @@ If you forget the secrets, the app still opens, with a blue note saying uploads 
 
 - The dashboard fills the window with the sidebar on the left.
 - No yellow or red note at the top. If there is one, it says what to fix (setup SQL not run, wrong URL, or a secret key).
-- Click **Add weekly file**, pick the university's weekly report and enter your PIN. Refresh: the week is still there, and anyone else who opens the link sees it too.
+- Click **Add weekly file** and pick the university's weekly report (no PIN needed once `UPLOAD_PIN` is in Secrets). Refresh: the week is still there, and anyone else who opens the link sees it too.
 
 ## Who sees what
 
@@ -71,7 +71,7 @@ If you forget the secrets, the app still opens, with a blue note saying uploads 
 | Verdicts (keep / promote / drop) | No | Yes |
 | Prep plan, Insights, Money, Data & uploads (incl. all sales lines) | No | Yes |
 | Ask AI chat | Basic sales questions only | Everything |
-| Add or remove weekly files | No | Yes (plus the upload PIN) |
+| Add or remove weekly files | No | Yes |
 
 - Visitors' data is cut down on the server before it reaches their browser: add-on names and choices, discounts and money detail are removed. Option revenue is kept, unnamed, inside each item's total, so revenue matches what admins see.
 - To log in, click **Admin login** at the bottom-left and enter `ADMIN_PASSWORD`. The login lasts 12 hours, including page refreshes. **Log out** is in the same place.
@@ -80,13 +80,30 @@ If you forget the secrets, the app still opens, with a blue note saying uploads 
 - Uploaded weeks reach visitors within about 5 minutes.
 - To change the admin password, edit `ADMIN_PASSWORD` in Secrets. Everyone who's logged in gets logged out.
 
+## Weeks uploaded in the old app
+
+The original app (`app.py`) saves weekly files in its own tables (`uploads` and `sales`). This dashboard reads those too, so a week uploaded in either app shows up here, usually within 5 minutes.
+
+- Old-app days only fill dates this dashboard doesn't already have. A file added here (Data & uploads) replaces those days.
+- The old app leaves out size upgrades and premium curries, so those weeks show slightly lower revenue. For full detail, add the same weekly file here as well.
+- Admins see a blue note listing the dates that came from the old app.
+- If a yellow note says it **can't read the old app's uploads**, copy the old app's `SUPABASE_KEY` into this app's Secrets as `OLD_APP_SUPABASE_KEY`. It's only used on the server and never sent to browsers.
+
+## Upload PIN: admins aren't asked for it
+
+Put the PIN you set in `supabase_setup.sql` into this app's Secrets as `UPLOAD_PIN = "..."`. The app hands it only to logged-in admins' pages, so nobody is asked for it, and visitors never receive it. Supabase still checks it, so nobody can write to the table from outside the app. If you change the PIN in Supabase, change `UPLOAD_PIN` too, or uploads show a red **Not shared** banner.
+
+## Files saved only on one computer
+
+Uploads on this app are either saved for everyone or clearly marked **Not shared** with a red banner that stays until it's closed. If someone has files left on their computer from before this change, the dashboard shows a yellow banner the next time they log in as admin, with a **Share them now** button.
+
 ## Weekly routine
 
 1. Open the app, log in as admin, and click **Add weekly file**.
-2. Pick the university's weekly report (CSV or Excel). Enter the PIN the first time in each browser tab.
+2. Pick the university's weekly report (CSV or Excel). Check the message says **Saved for everyone who opens this dashboard**. A red **Not shared** banner means it did not save for others.
 3. Everything updates: Overview, alerts, Prep plan, Insights, Money.
 
-Uploading a corrected file for the same week replaces it. To remove one, use **Remove** on **Data & uploads** (PIN needed).
+Uploading a corrected file for the same week replaces it. To remove one, use **Remove** on **Data & uploads**.
 
 ## Updating the dashboard later
 

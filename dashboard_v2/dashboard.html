@@ -172,14 +172,14 @@
 }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
   --bg: #111725; --panel: #1a2234; --panel-2: #20293d; --fg: #e7ebf4; --muted: #95a0b8; --line: #2a3448;
-  --primary: #7096ff; --primary-soft: #23325a; --accent: #ff9257; --accent-soft: #3a2a22;
+  --primary: #7096ff; --on-primary: #0b1530; --primary-soft: #23325a; --accent: #ff9257; --accent-soft: #3a2a22;
   --ok: #4cc38a; --warn: #e6b450; --bad: #ff6b6f;
   --s1: #7096ff; --s2: #ff9257; --s3: #4cc38a; --s4: #a98bfa; --s5: #e6c04f; --s6: #3cc7d8; --s7: #ff6b6f; --s8: #95a0b8;
   --grid: #243048; --axis: #3a4660; --ref: #6f7b96; --mutedbar: #3b4762; --shadow: 0 1px 2px rgba(0,0,0,.3), 0 8px 24px rgba(0,0,0,.25); color-scheme: dark;
 } }
 :root[data-theme="dark"] {
   --bg: #111725; --panel: #1a2234; --panel-2: #20293d; --fg: #e7ebf4; --muted: #95a0b8; --line: #2a3448;
-  --primary: #7096ff; --primary-soft: #23325a; --accent: #ff9257; --accent-soft: #3a2a22;
+  --primary: #7096ff; --on-primary: #0b1530; --primary-soft: #23325a; --accent: #ff9257; --accent-soft: #3a2a22;
   --ok: #4cc38a; --warn: #e6b450; --bad: #ff6b6f;
   --s1: #7096ff; --s2: #ff9257; --s3: #4cc38a; --s4: #a98bfa; --s5: #e6c04f; --s6: #3cc7d8; --s7: #ff6b6f; --s8: #95a0b8;
   --grid: #243048; --axis: #3a4660; --ref: #6f7b96; --mutedbar: #3b4762; --shadow: 0 1px 2px rgba(0,0,0,.3), 0 8px 24px rgba(0,0,0,.25); color-scheme: dark;
@@ -201,7 +201,7 @@ body { font-family: var(--font); margin: 0; }
 .side-card { margin-top: auto; background: linear-gradient(135deg, var(--accent-soft), var(--primary-soft)); border-radius: 14px; padding: 14px; display: flex; flex-direction: column; gap: 8px; font-size: .8rem; }
 .side-card b { font-size: .85rem; }
 .side-card .muted { color: var(--muted); }
-.btn-primary { font: inherit; font-size: .82rem; font-weight: 500; background: var(--primary); color: #fff; border: 0; border-radius: 10px; padding: 9px 12px; cursor: pointer; }
+.btn-primary { font: inherit; font-size: .82rem; font-weight: 500; background: var(--primary); color: var(--on-primary, #fff); border: 0; border-radius: 10px; padding: 9px 12px; cursor: pointer; }
 .btn-primary:hover { filter: brightness(1.06); }
 .btn-primary:focus-visible, .icon-btn:focus-visible, .kc-tab.nav-item:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
 .main { min-width: 0; padding-block: 18px 40px; padding-left: max(24px, env(safe-area-inset-left, 0px)); padding-right: max(24px, env(safe-area-inset-right, 0px)); }
@@ -226,8 +226,8 @@ body { font-family: var(--font); margin: 0; }
 .kc-kpi-value { font-weight: 600 !important; font-size: 1.45rem !important; letter-spacing: -.01em; }
 .kc-kpi-value { order: 0; } .kc-kpi-label { order: 1; } .kc-kpi-sub { order: 2; }
 .kc-filters { background: var(--panel); border-radius: 14px; padding: 12px 14px; box-shadow: var(--shadow); }
-.kc-seg button[aria-pressed="true"] { background: var(--primary) !important; color: #fff !important; }
-.kc-chip[aria-pressed="true"] { background: var(--primary) !important; border-color: var(--primary) !important; color: #fff !important; }
+.kc-seg button[aria-pressed="true"] { background: var(--primary) !important; color: var(--on-primary, #fff) !important; }
+.kc-chip[aria-pressed="true"] { background: var(--primary) !important; border-color: var(--primary) !important; color: var(--on-primary, #fff) !important; }
 .kc-btn:hover { background: var(--panel-2); }
 .kc-tabs { display: none !important; }
 .kc-dec { border-radius: 14px; }
@@ -264,7 +264,7 @@ body { font-family: var(--font); margin: 0; }
 .pill-select { display: inline-flex; align-items: center; gap: 6px; background: var(--panel); border-radius: 12px; padding: 0 4px 0 12px; box-shadow: var(--shadow); color: var(--muted); }
 .pill-select select { border: 0; background: transparent; color: var(--fg); font: inherit; font-size: .85rem; padding: 10px 8px 10px 0; outline: none; cursor: pointer; max-width: 12rem; }
 .pill-select:focus-within { outline: 2px solid var(--primary); outline-offset: 1px; }
-.icon-btn[aria-expanded="true"] { background: var(--primary); color: #fff; }
+.icon-btn[aria-expanded="true"] { background: var(--primary); color: var(--on-primary, #fff); }
 .kc-card { border-radius: 18px !important; padding: 22px !important; }
 .kc-card h3 { font-size: 1.02rem; margin: 0 0 6px; }
 .card-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 6px; }
@@ -311,7 +311,7 @@ body { font-family: var(--font); margin: 0; }
 .chat-body .kc-log { flex: 1; min-height: 0; overflow-y: auto; padding-right: 4px; }
 .chat-body .kc-ask { flex: none; flex-wrap: nowrap !important; }
 .chat-body #ai-clear { display: none; }
-.chat-body .kc-msg[data-role="user"] { background: var(--primary); color: #fff; border: 0; }
+.chat-body .kc-msg[data-role="user"] { background: var(--primary); color: var(--on-primary, #fff); border: 0; }
 .chat-body .kc-sugg .kc-chip { font-size: .78rem; }
 .chat-body #ai-scope { display: none; }
 @media (max-width: 1100px) { .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
@@ -326,7 +326,7 @@ details.why summary { list-style: none; display: inline-flex; align-items: cente
 details.why summary::-webkit-details-marker { display: none; }
 details.why summary:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
 .why-i { width: 16px; height: 16px; border-radius: 50%; display: inline-grid; place-items: center; font-size: 10px; font-weight: 600; font-style: italic; font-family: Georgia, serif; background: var(--panel-2); color: var(--muted); border: 1px solid var(--line); }
-details.why[open] .why-i { background: var(--primary); color: #fff; border-color: var(--primary); }
+details.why[open] .why-i { background: var(--primary); color: var(--on-primary, #fff); border-color: var(--primary); }
 .why-pop { margin-top: 6px; width: min(280px, 60vw); white-space: normal; background: var(--panel); border: 1px solid var(--line); box-shadow: var(--cds-shadow-popover); border-radius: 12px; padding: 10px 12px; font-size: .8rem; line-height: 1.45; color: var(--fg); }
 #decisions .kc-dec { cursor: pointer; }
 #decisions .kc-dec::after { content: "Tap for details"; font-size: .72rem; color: var(--primary); }
@@ -390,7 +390,7 @@ li[data-tone="bad"] .ins-tag { background: color-mix(in srgb, var(--bad) 14%, tr
 .home-bar { display: flex; align-items: center; justify-content: flex-end; gap: 10px; margin: -4px 0 -6px; }
 .seg { display: inline-flex; background: var(--panel); border: 1px solid var(--line); border-radius: 999px; padding: 3px; box-shadow: var(--shadow); }
 .seg button { border: 0; background: transparent; color: var(--muted); font: inherit; font-size: .85rem; padding: 6px 14px; border-radius: 999px; cursor: pointer; }
-.seg button[aria-checked="true"] { background: var(--primary); color: #fff; }
+.seg button[aria-checked="true"] { background: var(--primary); color: var(--on-primary, #fff); }
 .seg button:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
 .t-chg { line-height: 1.35; }
 @media (prefers-reduced-motion: no-preference) {
@@ -454,7 +454,7 @@ table.heat td { padding: 7px 6px; white-space: nowrap; border-radius: 6px; }
 table.heat .h-num { text-align: right; }
 table.heat td.h-name { font-weight: 500; max-width: 13rem; overflow: hidden; text-overflow: ellipsis; padding-right: 12px; }
 table.heat td.h-cell { text-align: center; min-width: 3.4rem; color: var(--fg); }
-table.heat td.h-dark { color: #fff; }
+table.heat td.h-dark { color: var(--on-primary, #fff); }
 table.heat td.h-peak { box-shadow: inset 0 0 0 2px var(--primary); font-weight: 600; }
 table.heat td.h-part, table.heat th.h-part { color: var(--muted); font-style: italic; }
 table.heat td.h-gap { color: var(--muted); background: repeating-linear-gradient(135deg, var(--panel-2) 0 4px, transparent 4px 8px); }
@@ -488,7 +488,54 @@ table.heat .kc-up { color: var(--ok); } table.heat .kc-down { color: var(--bad);
 .no-costs #month-table th:nth-child(n+6):nth-child(-n+8), .no-costs #month-table td:nth-child(n+6):nth-child(-n+8),
 .no-costs #outlet-money-table th:nth-child(n+6):nth-child(-n+8), .no-costs #outlet-money-table td:nth-child(n+6):nth-child(-n+8) { display: none; }
 .no-costs #ch-waterfall { display: none !important; }
+/* Palette menu */
+.pm-wrap { position: relative; flex: none; }
+.pm { position: absolute; right: 0; top: calc(100% + 8px); z-index: 60; width: 260px; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; box-shadow: var(--cds-shadow-popover); padding: 8px; }
+.pm[hidden] { display: none; }
+.pm-head { font-size: .75rem; color: var(--muted); padding: 4px 8px 6px; }
+.pm-foot { font-size: .72rem; color: var(--muted); padding: 8px 8px 4px; border-top: 1px solid var(--line); margin-top: 6px; line-height: 1.4; }
+.pm button { display: flex; align-items: center; gap: 10px; width: 100%; border: 0; background: transparent; color: var(--fg); font: inherit; text-align: left; padding: 8px; border-radius: 10px; cursor: pointer; }
+.pm button:hover, .pm button:focus-visible { background: var(--panel-2); outline: none; }
+.pm button[aria-checked="true"] { background: var(--primary-soft); }
+.pm-sw { display: inline-flex; flex: none; }
+.pm-sw i { width: 14px; height: 22px; display: block; }
+.pm-sw i:first-child { border-radius: 6px 0 0 6px; } .pm-sw i:last-child { border-radius: 0 6px 6px 0; }
+.pm-txt { display: flex; flex-direction: column; min-width: 0; flex: 1; }
+.pm-txt b { font-size: .88rem; font-weight: 500; } .pm-txt small { font-size: .74rem; color: var(--muted); }
+.pm-ck { color: var(--primary); font-weight: 700; visibility: hidden; }
+.pm button[aria-checked="true"] .pm-ck { visibility: visible; }
+@media (max-width: 560px) { .pm { right: auto; left: 50%; transform: translateX(-50%); width: min(260px, calc(100vw - 32px)); } }
 
+/* Color palettes (picked from the palette button; Ocean is the default above) */
+:root[data-palette="saffron"] { --bg: #f7f2ec; --panel-2: #fbf7f2; --line: #eee3d6; --primary: #b4521a; --primary-soft: #fbe8d8; --accent: #8e3b46; --accent-soft: #f6e3e5; --grid: #f1e8de; --axis: #dccdbb; --mutedbar: #e2d4c4; --on-primary: #ffffff; --s1: #b4521a; --s2: #8e3b46; --s3: #2f8f6b; --s4: #d4a017; --s5: #3b6fb6; --s6: #a35d9e; --s7: #c0392b; --s8: #8a7f74; }
+:root[data-palette="saffron"][data-theme="dark"] { --bg: #1a1512; --panel: #241d18; --panel-2: #2c241e; --line: #3a2f27; --fg: #f1e9e1; --muted: #b3a395; --primary: #f08a3c; --primary-soft: #4a2e1a; --accent: #e07a87; --accent-soft: #3d2328; --grid: #2f2620; --axis: #4a3d33; --mutedbar: #4a3d33; --ref: #8a7b6d; --on-primary: #1f1208; --s1: #f08a3c; --s2: #e07a87; --s3: #4cc39a; --s4: #e8c14f; --s5: #79a6ec; --s6: #c993c4; --s7: #ff6b5e; --s8: #a89a8c; }
+@media (prefers-color-scheme: dark) { :root[data-palette="saffron"]:not([data-theme="light"]) { --bg: #1a1512; --panel: #241d18; --panel-2: #2c241e; --line: #3a2f27; --fg: #f1e9e1; --muted: #b3a395; --primary: #f08a3c; --primary-soft: #4a2e1a; --accent: #e07a87; --accent-soft: #3d2328; --grid: #2f2620; --axis: #4a3d33; --mutedbar: #4a3d33; --ref: #8a7b6d; --on-primary: #1f1208; --s1: #f08a3c; --s2: #e07a87; --s3: #4cc39a; --s4: #e8c14f; --s5: #79a6ec; --s6: #c993c4; --s7: #ff6b5e; --s8: #a89a8c; } }
+:root[data-palette="leaf"] { --bg: #edf3ef; --panel-2: #f5f9f6; --line: #dfe9e2; --primary: #23794a; --primary-soft: #dff0e6; --accent: #d9821f; --accent-soft: #fcefdc; --grid: #e7efe9; --axis: #c9d8cd; --mutedbar: #cbd9cf; --on-primary: #ffffff; --s1: #23794a; --s2: #d9821f; --s3: #3b6fb6; --s4: #b5446e; --s5: #8a6bd1; --s6: #17a2b8; --s7: #d9434a; --s8: #7f8c84; }
+:root[data-palette="leaf"][data-theme="dark"] { --bg: #101914; --panel: #18231c; --panel-2: #1e2b23; --line: #2a3a30; --fg: #e6efe9; --muted: #94a89b; --primary: #55c48a; --primary-soft: #1f3d2c; --accent: #f0a94a; --accent-soft: #3d2f1c; --grid: #22302a; --axis: #3a4c41; --mutedbar: #3a4c41; --ref: #6f857a; --on-primary: #0c1f14; --s1: #55c48a; --s2: #f0a94a; --s3: #79a6ec; --s4: #e07aa0; --s5: #b59cf0; --s6: #4fc6d6; --s7: #ff6b6f; --s8: #94a89b; }
+@media (prefers-color-scheme: dark) { :root[data-palette="leaf"]:not([data-theme="light"]) { --bg: #101914; --panel: #18231c; --panel-2: #1e2b23; --line: #2a3a30; --fg: #e6efe9; --muted: #94a89b; --primary: #55c48a; --primary-soft: #1f3d2c; --accent: #f0a94a; --accent-soft: #3d2f1c; --grid: #22302a; --axis: #3a4c41; --mutedbar: #3a4c41; --ref: #6f857a; --on-primary: #0c1f14; --s1: #55c48a; --s2: #f0a94a; --s3: #79a6ec; --s4: #e07aa0; --s5: #b59cf0; --s6: #4fc6d6; --s7: #ff6b6f; --s8: #94a89b; } }
+:root[data-palette="plum"] { --bg: #f1eff8; --panel-2: #f8f6fc; --line: #e5e0f0; --primary: #6a42c2; --primary-soft: #ece5fb; --accent: #d23f78; --accent-soft: #fbe4ee; --grid: #ece8f4; --axis: #d3cce3; --mutedbar: #d3cce3; --on-primary: #ffffff; --s1: #6a42c2; --s2: #d23f78; --s3: #1f9d8a; --s4: #e0902a; --s5: #3b82c4; --s6: #8f8f22; --s7: #c0392b; --s8: #85809a; }
+:root[data-palette="plum"][data-theme="dark"] { --bg: #15121f; --panel: #1e1a2c; --panel-2: #252036; --line: #332c47; --fg: #ebe7f5; --muted: #a39cba; --primary: #a283f0; --primary-soft: #2f2650; --accent: #f07aa8; --accent-soft: #40223a; --grid: #29233a; --axis: #443b5c; --mutedbar: #443b5c; --ref: #776f90; --on-primary: #170f2e; --s1: #a283f0; --s2: #f07aa8; --s3: #4fd1bd; --s4: #f0b25a; --s5: #74b3ec; --s6: #c9c95a; --s7: #ff6b6f; --s8: #a39cba; }
+@media (prefers-color-scheme: dark) { :root[data-palette="plum"]:not([data-theme="light"]) { --bg: #15121f; --panel: #1e1a2c; --panel-2: #252036; --line: #332c47; --fg: #ebe7f5; --muted: #a39cba; --primary: #a283f0; --primary-soft: #2f2650; --accent: #f07aa8; --accent-soft: #40223a; --grid: #29233a; --axis: #443b5c; --mutedbar: #443b5c; --ref: #776f90; --on-primary: #170f2e; --s1: #a283f0; --s2: #f07aa8; --s3: #4fd1bd; --s4: #f0b25a; --s5: #74b3ec; --s6: #c9c95a; --s7: #ff6b6f; --s8: #a39cba; } }
+:root[data-palette="slate"] { --bg: #eef0f3; --panel-2: #f6f7f9; --line: #e1e4e9; --primary: #33475b; --primary-soft: #e3e8ee; --accent: #0f8a7e; --accent-soft: #ddf3f0; --grid: #e8ebef; --axis: #cdd3da; --mutedbar: #cdd3da; --on-primary: #ffffff; --s1: #33475b; --s2: #0f8a7e; --s3: #d9822a; --s4: #7a6fd0; --s5: #c9536b; --s6: #4f8fca; --s7: #a87d0b; --s8: #9aa3ad; }
+:root[data-palette="slate"][data-theme="dark"] { --bg: #121519; --panel: #1b1f25; --panel-2: #222730; --line: #2f3540; --fg: #e7eaee; --muted: #9aa3ad; --primary: #a9bdd3; --primary-soft: #2a3440; --accent: #3fcfbf; --accent-soft: #1c3633; --grid: #262c35; --axis: #3c4450; --mutedbar: #3c4450; --ref: #6f7884; --on-primary: #111820; --s1: #a9bdd3; --s2: #3fcfbf; --s3: #f0a54a; --s4: #a99ff0; --s5: #ec8199; --s6: #84b9ec; --s7: #e0b84f; --s8: #9aa3ad; }
+@media (prefers-color-scheme: dark) { :root[data-palette="slate"]:not([data-theme="light"]) { --bg: #121519; --panel: #1b1f25; --panel-2: #222730; --line: #2f3540; --fg: #e7eaee; --muted: #9aa3ad; --primary: #a9bdd3; --primary-soft: #2a3440; --accent: #3fcfbf; --accent-soft: #1c3633; --grid: #262c35; --axis: #3c4450; --mutedbar: #3c4450; --ref: #6f7884; --on-primary: #111820; --s1: #a9bdd3; --s2: #3fcfbf; --s3: #f0a54a; --s4: #a99ff0; --s5: #ec8199; --s6: #84b9ec; --s7: #e0b84f; --s8: #9aa3ad; } }
+
+
+
+/* Items week by week + item filter */
+.heat-q { font: inherit; font-size: .85rem; color: var(--fg); background: var(--panel-2); border: 1px solid var(--line); border-radius: 999px; padding: 6px 12px; width: 11rem; max-width: 100%; }
+.heat-q[hidden] { display: none; }
+.heat-ins { margin: 4px 0 8px; font-size: .88rem; line-height: 1.5; color: var(--fg); background: var(--primary-soft); border-radius: 10px; padding: 8px 12px; }
+.heat-ins[hidden] { display: none; }
+.heat-wrap.tall { max-height: 620px; overflow: auto; }
+table.heat tbody tr.h-sel td { box-shadow: inset 0 2px 0 var(--primary), inset 0 -2px 0 var(--primary); }
+table.heat tbody tr.h-sel td.h-name { color: var(--primary); font-weight: 600; }
+.heat-wrap.tall table.heat thead th { position: sticky; top: 0; background: var(--panel); z-index: 2; }
+.heat-wrap.tall table.heat thead th.h-name { z-index: 3; }
+.heat-wrap.tall table.heat tfoot td { position: sticky; bottom: 0; background: var(--panel); }
+#more-btn { position: relative; }
+#more-btn.has-filter::after { content: ""; position: absolute; top: 7px; right: 7px; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 2px var(--panel); }
+.menu-weeks-link { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
 </style>
 </head>
 <body>
@@ -506,6 +553,7 @@ table.heat .kc-up { color: var(--ok); } table.heat .kc-down { color: var(--bad);
       <label class="pill-select"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg><select id="q-outlet" aria-label="Location"></select></label>
       <button type="button" class="icon-btn" id="more-btn" title="More filters" aria-label="More filters" aria-expanded="false"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16l-6 7v6l-4 2v-8z"/></svg></button>
       <button type="button" class="icon-btn orange kc-upload-btn" title="Add weekly file" aria-label="Add weekly file"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg></button>
+      <div class="pm-wrap"><button type="button" class="icon-btn" id="palette-btn" title="Color palette" aria-label="Color palette" aria-haspopup="true" aria-expanded="false"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c1.1 0 1.8-.9 1.8-1.9 0-.5-.2-.9-.5-1.3-.3-.3-.5-.8-.5-1.3 0-1 .8-1.8 1.8-1.8H17a4 4 0 0 0 4-4c0-4.4-4-7.7-9-7.7z"/><circle cx="7.5" cy="11" r="1.2"/><circle cx="10.5" cy="7.5" r="1.2"/><circle cx="15" cy="7.5" r="1.2"/></svg></button><div class="pm" id="palette-menu" role="menu" aria-label="Color palette" hidden></div></div>
       <button type="button" class="icon-btn" id="theme-btn" title="Switch light or dark" aria-label="Switch light or dark"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg></button>
     </div>
     <div class="kc" id="kc">
@@ -521,6 +569,7 @@ table.heat .kc-up { color: var(--ok); } table.heat .kc-down { color: var(--bad);
     <div class="kc-field"><label for="kc-season">Semester</label><select id="kc-season"></select></div>
     <div class="kc-field"><label for="kc-outlet">Outlet</label><select id="kc-outlet"></select></div>
     <div class="kc-field"><label for="kc-cat">Category</label><select id="kc-cat"></select></div>
+    <div class="kc-field"><label for="kc-item">Item</label><select id="kc-item"></select></div>
     <div class="kc-field"><label>Show</label>
       <div class="kc-seg" role="group" aria-label="Metric">
         <button type="button" id="kc-m-rev" data-metric="revenue">Revenue</button>
@@ -607,6 +656,7 @@ table.heat .kc-up { color: var(--ok); } table.heat .kc-down { color: var(--bad);
   <section id="items" class="kc-page" data-page="items" hidden>
     <h2 class="sec-h">Menu</h2>
     <div class="kc-grid">
+      <div class="kc-card kc-wide menu-weeks-link" id="card-item-weeks"><div><h3>Items week by week</h3><p class="kc-note keep" style="margin:0">Every item's sales for each week, with rising and falling items called out.</p></div><button type="button" class="btn-primary" onclick="KC.openItemWeeks && KC.openItemWeeks()">Open items week by week</button></div>
       <div class="kc-card kc-wide" id="card-matrix">
         <h3>Menu engineering</h3>
         <p class="kc-note">Each dot is an item, compared with others in its own category. Right: sells more than its share. Up: earns more per sale than the category average. Click a dot to focus on it.</p>
@@ -753,7 +803,7 @@ table.heat .kc-up { color: var(--ok); } table.heat .kc-down { color: var(--bad);
   <section id="outlets" class="kc-page" data-page="weekly" hidden>
     <h2 class="sec-h">Locations &amp; categories</h2>
     <div class="kc-grid">
-      <div class="kc-card kc-wide" id="card-heat"><div class="card-head"><h3 id="heat-title">Locations, sales week by week</h3><div class="heat-ctl"><div class="seg" role="radiogroup" aria-label="Rows" id="heat-by"><button type="button" role="radio" data-by="outlet" aria-checked="true">Locations</button><button type="button" role="radio" data-by="category" aria-checked="false">Categories</button></div><label class="heat-at" id="heat-at-wrap" hidden><span>at</span><select id="heat-at" aria-label="Location for categories"></select></label><div class="seg" role="radiogroup" aria-label="Measure" id="heat-m"><button type="button" role="radio" data-m="revenue" aria-checked="true">Sales $</button><button type="button" role="radio" data-m="units" aria-checked="false">Items</button></div></div></div><div class="heat-wrap" id="heat-wrap"></div><p class="kc-note keep" id="heat-note"></p></div>
+      <div class="kc-card kc-wide" id="card-heat"><div class="card-head"><h3 id="heat-title">Locations, sales week by week</h3><div class="heat-ctl"><div class="seg" role="radiogroup" aria-label="Rows" id="heat-by"><button type="button" role="radio" data-by="outlet" aria-checked="true">Locations</button><button type="button" role="radio" data-by="category" aria-checked="false">Categories</button><button type="button" role="radio" data-by="item" aria-checked="false">Items</button></div><label class="heat-at" id="heat-at-wrap" hidden><span>at</span><select id="heat-at" aria-label="Location"></select></label><label class="heat-at" id="heat-cat-wrap" hidden><span>in</span><select id="heat-cat" aria-label="Category"></select></label><input type="search" class="heat-q" id="heat-q" placeholder="Find item" aria-label="Find item" hidden><div class="seg" role="radiogroup" aria-label="Measure" id="heat-m"><button type="button" role="radio" data-m="revenue" aria-checked="true">Sales $</button><button type="button" role="radio" data-m="units" aria-checked="false">Qty sold</button></div></div></div><p class="heat-ins" id="heat-ins" hidden></p><div class="heat-wrap" id="heat-wrap"></div><p class="kc-note keep" id="heat-note"></p></div>
       <div class="kc-card kc-wide" id="card-out-table">
         <h3>Outlet scorecard</h3>
         <p class="kc-note">Click a row to filter by that outlet.</p>
@@ -1022,6 +1072,7 @@ table.heat .kc-up { color: var(--ok); } table.heat .kc-down { color: var(--bad);
   window.KC_SHOW_COSTS = false;
   if (!window.KC_SHOW_COSTS) document.documentElement.classList.add('no-costs');
   // theme
+  try { const pal = localStorage.getItem('kc.palette'); if (pal && pal !== 'ocean' && /^[a-z]+$/.test(pal)) document.documentElement.setAttribute('data-palette', pal); } catch (e) { /* ignore */ }
   try { const th = localStorage.getItem('kc.theme'); if (th === 'dark' || th === 'light') document.documentElement.setAttribute('data-theme', th); } catch (e) { /* ignore */ }
 })();
 
@@ -2200,6 +2251,7 @@ table.heat .kc-up { color: var(--ok); } table.heat .kc-down { color: var(--bad);
   }
   $('kc-outlet').addEventListener('change', (e) => set({ outlet: e.target.value || null }));
   $('kc-cat').addEventListener('change', (e) => set({ category: e.target.value || null, product: null }));
+  $('kc-item').addEventListener('change', (e) => set({ product: e.target.value || null }));
   $('kc-season').addEventListener('change', (e) => set({ season: e.target.value || null }));
   document.querySelectorAll('.kc-seg button').forEach((b) => b.addEventListener('click', () => set({ metric: b.dataset.metric })));
   [['kc-food', 'foodCost'], ['kc-fees', 'fees']].forEach(([id, name]) => {
@@ -2308,6 +2360,7 @@ table.heat .kc-up { color: var(--ok); } table.heat .kc-down { color: var(--bad);
     fillSelect($('kc-season'), [...new Set(all.map((r) => KC.semester(r.date)))].sort((a, b) => KC.semOrder(a) - KC.semOrder(b)), p.season, 'All semesters');
     fillSelect($('kc-outlet'), [...new Set(all.map((r) => r.outlet))].sort(), p.outlet, 'All outlets');
     fillSelect($('kc-cat'), [...new Set(all.filter((r) => r.type === 'item').map((r) => r.category))].sort(), p.category, 'All categories');
+    fillSelect($('kc-item'), [...new Set(all.filter((r) => r.type === 'item' && (!p.category || r.category === p.category) && (!p.outlet || r.outlet === p.outlet)).map((r) => r.product))].sort((a, b) => a.localeCompare(b)), p.product, p.category ? 'All items in ' + p.category : 'All items');
     document.querySelectorAll('.kc-seg button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.metric === p.metric)));
 
     const picked = $('kc-picked');
@@ -2914,7 +2967,7 @@ table.heat .kc-up { color: var(--ok); } table.heat .kc-down { color: var(--bad);
     if (revC && last.vs4 != null) revC.title = 'Latest full week: ' + pctTxt(last.vs4) + ' vs the 4-week average';
     tile('t-rev', t.net, KC.fmt.big$, 'Revenue', revC || { text: t.days + ' days' }, wt.map((w) => w.net), 'var(--s1)');
     tile('t-items', t.units, KC.fmt.bigN, 'Items sold', (last && prev && chg(last.units, prev.units)) || { text: '' }, wt.map((w) => w.units), 'var(--s2)');
-    tile('t-avg', t.units ? t.net / t.units : null, KC.fmt.usd2, 'Average per item', { text: t.products + ' menu items' }, wt.map((w) => w.avgItem), 'var(--s3)');
+    tile('t-avg', t.units ? t.net / t.units : null, KC.fmt.usd2, 'Average per item', { text: t.products + (t.products === 1 ? ' menu item' : ' menu items') }, wt.map((w) => w.avgItem), 'var(--s3)');
     // Next-week estimate from the last 4 full weeks (whole data, so it doesn't shrink with the period filter)
     const ref = info ? info.full.slice(-4) : [];
     if (ref.length >= 3) {
@@ -3584,6 +3637,8 @@ table.heat .kc-up { color: var(--ok); } table.heat .kc-down { color: var(--bad);
   // PIN dialog (kept for this browser tab only)
   function askPin(reason) {
     return new Promise((resolve) => {
+      // On the hosted app the server supplies the PIN to logged-in admins, so nobody is asked for it.
+      if (window.KC_UPLOAD_PIN) { if (reason) { window.KC_PIN_BAD = true; return resolve(null); } return resolve(window.KC_UPLOAD_PIN); }
       let saved = null; try { saved = sessionStorage.getItem('kc.pin'); } catch (e) { /* ignore */ }
       if (saved) return resolve(saved);
       const wrap = document.createElement('div'); wrap.className = 'pin-wrap';
@@ -3604,6 +3659,22 @@ table.heat .kc-up { color: var(--ok); } table.heat .kc-down { color: var(--bad);
     if (!el) { el = document.createElement('div'); el.className = 'toast'; el.setAttribute('role', 'status'); document.body.appendChild(el); }
     el.textContent = msg; el.hidden = false;
     clearTimeout(el._t); el._t = setTimeout(() => { el.hidden = true; }, 5000);
+  };
+  // A message that stays on screen until it is closed (used when an upload is NOT shared).
+  const banner = (msg, tone, action) => {
+    let el = document.getElementById('kc-banner');
+    if (!el) {
+      el = document.createElement('div'); el.id = 'kc-banner'; el.setAttribute('role', 'alert');
+      el.style.cssText = 'position:fixed;left:50%;top:12px;transform:translateX(-50%);z-index:70;max-width:min(640px,calc(100vw - 24px));display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.25);font-size:.88rem;line-height:1.45';
+      document.body.appendChild(el);
+    }
+    el.style.background = tone === 'ok' ? 'var(--ok)' : tone === 'warn' ? 'var(--warn)' : 'var(--bad)'; el.style.color = '#fff';
+    el.replaceChildren();
+    const t = document.createElement('span'); t.style.flex = '1'; t.textContent = msg; el.appendChild(t);
+    if (action) { const b = document.createElement('button'); b.type = 'button'; b.textContent = action.label; b.style.cssText = 'border:0;border-radius:8px;padding:6px 10px;font:inherit;font-weight:600;cursor:pointer;background:#fff;color:#1f2a44;white-space:nowrap'; b.addEventListener('click', action.run); el.appendChild(b); }
+    const x = document.createElement('button'); x.type = 'button'; x.setAttribute('aria-label', 'Close'); x.textContent = '×'; x.style.cssText = 'border:0;background:transparent;color:#fff;font-size:1.2rem;line-height:1;cursor:pointer;padding:0 2px';
+    x.addEventListener('click', () => el.remove()); el.appendChild(x);
+    el.hidden = false;
   };
   const status = (msg) => { const s = $('upload-status'); if (s) s.textContent = msg; };
 
@@ -3699,7 +3770,9 @@ table.heat .kc-up { color: var(--ok); } table.heat .kc-down { color: var(--bad);
       rebuild();
       const net = rows.reduce((a, r) => a + r.net, 0);
       const msg = 'Added ' + file.name + ': ' + KC.fmt.dateShort(rec.minDate) + ' to ' + KC.fmt.dateShort(rec.maxDate) + ', ' + KC.fmt.usd(net) + ' net sales. ' + (saved === 'db' || saved === 'supabase' ? 'Saved for everyone who opens this dashboard.' : saved === 'local' ? 'Saved in this browser only.' : 'Shown for this visit only; it was not saved.');
-      status(msg); toast(msg);
+      status(msg);
+      if (saved === 'db' || saved === 'supabase') { toast(msg); const b = document.getElementById('kc-banner'); if (b) b.remove(); }
+      else banner('Not shared: ' + file.name + ' is only on this screen' + (saved === 'local' ? ' (saved in this browser)' : ' until you refresh') + '. Others will not see it. ' + (window.KC_SHARED_ONLY ? (SB ? (window.KC_PIN_BAD ? 'The upload PIN in this app\'s Streamlit Secrets (UPLOAD_PIN) doesn\'t match the one in Supabase: ask the dashboard owner to fix it.' : 'Try again in a minute.') : 'This page is not connected to the shared database right now: refresh in a minute and upload again.') : ''), 'bad');
     } catch (e) {
       console.error(e); status(''); toast('Could not read ' + file.name + ': ' + (e.message || e));
     }
@@ -3714,6 +3787,7 @@ table.heat .kc-up { color: var(--ok); } table.heat .kc-down { color: var(--bad);
       }
       return 'none';
     }
+    if (window.KC_SHARED_ONLY) return 'none'; // hosted app: a file is either shared with everyone or not saved
     if (db) {
       try { await db.collection('uploads').doc(rec.id).set(rec); return 'db'; }
       catch (e) { console.warn(e); toast('Only editors can save files to this dashboard. It is shown for this visit only.'); return 'none'; }
@@ -3744,6 +3818,53 @@ table.heat .kc-up { color: var(--ok); } table.heat .kc-down { color: var(--bad);
       } catch (e) { console.warn(e); toast('Could not load shared weekly files from Supabase: ' + e.message); }
       rebuild();
       try { if (window.claude && typeof window.claude.use === 'function') window.claude.use('downloads').then((d) => { downloads = d; }).catch(() => {}); } catch (e) { /* ignore */ }
+      // Files someone added while this page wasn't connected stay in their browser only. Offer to share them.
+      try {
+        const shared = new Map(uploads.map((u) => [u.id, u.uploadedAt || '']));
+        const local = JSON.parse(localStorage.getItem('kc.uploads') || '[]').filter((u) => u && u.id && u.packed && (!shared.has(u.id) || (u.uploadedAt || '') > shared.get(u.id)));
+        if (local.length && window.KC_ROLE === 'admin') {
+          const nm = (list) => list.map((u) => u.file + ' (' + KC.fmt.dateShort(u.minDate) + '–' + KC.fmt.dateShort(u.maxDate) + ')').join(', ');
+          const plural = (n, one, many) => n + ' ' + (n > 1 ? many : one);
+          const shareList = async (list) => {
+            let ok = 0;
+            for (const rec of list) {
+              const r = await persist(rec);
+              if (r === 'supabase') {
+                ok++;
+                uploads = uploads.filter((u) => u.id !== rec.id).concat([{ ...rec, rows: unpack(rec.packed, rec.file) }]);
+                try { localStorage.setItem('kc.uploads', JSON.stringify(JSON.parse(localStorage.getItem('kc.uploads') || '[]').filter((u) => u.id !== rec.id))); } catch (e) { /* ignore */ }
+              } else break;
+            }
+            rebuild();
+            return ok;
+          };
+          const failMsg = (ok, n) => 'Shared ' + ok + ' of ' + n + ' files saved only on this computer. ' + (window.KC_PIN_BAD ? 'The upload PIN in this app\'s Secrets doesn\'t match Supabase.' : 'Check the connection and try again.');
+          // Weeks nobody has shared yet are shared automatically (needs the upload PIN from the app's Secrets).
+          // A local copy of a week that is already shared is never pushed on its own: it could be older than what others see.
+          const missing = local.filter((u) => !shared.has(u.id));
+          const newer = local.filter((u) => shared.has(u.id));
+          const askNewer = (pre) => {
+            if (!newer.length) return false;
+            banner((pre || '') + plural(newer.length, 'file on this computer is', 'files on this computer are') + ' newer than the shared copy: ' + nm(newer) + '. Share to replace the shared version.', 'warn', { label: 'Share them now', run: async () => {
+              const ok = await shareList(newer);
+              if (ok === newer.length) banner('Shared ' + plural(ok, 'file', 'files') + '. Everyone will see the update after a refresh (visitors within 5 minutes).', 'ok');
+              else banner(failMsg(ok, newer.length), 'bad', { label: 'Try again', run: () => location.reload() });
+            } });
+            return true;
+          };
+          if (missing.length && window.KC_UPLOAD_PIN) {
+            const ok = await shareList(missing);
+            if (ok === missing.length) { const msg = 'Shared ' + plural(ok, 'week', 'weeks') + ' that had been saved only on this computer: ' + nm(missing) + '. Everyone can see ' + (ok > 1 ? 'them' : 'it') + ' now (visitors within 5 minutes).'; if (!askNewer(msg + ' Also, ')) banner(msg, 'ok'); }
+            else banner(failMsg(ok, missing.length), 'bad', { label: 'Try again', run: () => location.reload() });
+          } else if (missing.length) {
+            banner(plural(missing.length, 'file is', 'files are') + ' saved only on this computer, so others can\'t see ' + (missing.length > 1 ? 'them' : 'it') + ': ' + nm(missing) + '.', 'warn', { label: 'Share them now', run: async () => {
+              const ok = await shareList(missing);
+              if (ok === missing.length) { const msg = 'Shared ' + plural(ok, 'file', 'files') + '. Everyone will see ' + (ok > 1 ? 'them' : 'it') + ' after a refresh (visitors within 5 minutes).'; if (!askNewer(msg + ' Also, ')) banner(msg, 'ok'); }
+              else banner(failMsg(ok, missing.length), 'bad', { label: 'Try again', run: () => location.reload() });
+            } });
+          } else askNewer();
+        }
+      } catch (e) { console.warn(e); }
       return;
     }
     try { const all = JSON.parse(localStorage.getItem('kc.uploads') || '[]'); uploads = all.map((u) => ({ ...u, rows: unpack(u.packed, u.file) })); } catch (e) { uploads = []; }
@@ -3830,7 +3951,7 @@ table.heat .kc-up { color: var(--ok); } table.heat .kc-down { color: var(--bad);
     $('data-note').textContent = 'Built-in data covers ' + KC.fmt.dateLong(S.base[0]?.date || dates[0]) + ' to ' + KC.fmt.dateLong(S.base[S.base.length - 1]?.date || dates[dates.length - 1]) + '. Showing ' + KC.fmt.dateLong(dates[0]) + ' to ' + KC.fmt.dateLong(dates[dates.length - 1]) + '.'
       + (missing.length ? ' No data for ' + missing.map((g) => KC.fmt.dateShort(g[0]) + '–' + KC.fmt.dateShort(g[1])).join(', ') + '.' : '')
       + (gaps.size ? ' Weeks marked Missing lack upgrade and add-on revenue; upload their university files to fix them.' : '');
-    $('uploads-note').textContent = canSave === 'supabase' ? 'Files added here are saved to your Supabase, so everyone who opens this dashboard sees them. Adding or removing a file needs the upload PIN.' : canSave === 'db' ? 'Files added here are saved with the dashboard, so everyone who opens it sees them. Only editors can add or remove files.' : 'Files added here are saved in this browser only. To share them, publish the dashboard again with the new data.';
+    $('uploads-note').textContent = canSave === 'supabase' ? 'Files added here are saved to your Supabase, so everyone who opens this dashboard sees them. ' + (window.KC_UPLOAD_PIN ? 'Admins can add or remove files without a PIN.' : 'Adding or removing a file needs the upload PIN.') : canSave === 'db' ? 'Files added here are saved with the dashboard, so everyone who opens it sees them. Only editors can add or remove files.' : 'Files added here are saved in this browser only. To share them, publish the dashboard again with the new data.';
     const al = $('alias-list');
     if (al) { al.replaceChildren(); (KC.ALIASES || []).forEach((a) => { const li = document.createElement('li'); const b = document.createElement('b'); b.textContent = a.to; li.append(b, document.createTextNode(' ← ' + a.from.join(', '))); al.appendChild(li); }); const li = document.createElement('li'); const b = document.createElement('b'); b.textContent = "Kalachandji's Grab & Go"; li.append(b, document.createTextNode(" ← category \"Kalachanji's\"")); al.appendChild(li); }
     const ul = $('uploads-list'); ul.replaceChildren();
@@ -4143,7 +4264,8 @@ table.heat .kc-up { color: var(--ok); } table.heat .kc-down { color: var(--bad);
   const $ = (id) => document.getElementById(id);
   const iso = d3.utcFormat('%Y-%m-%d');
   const addDays = (k, n) => iso(d3.utcDay.offset(new Date(k + 'T00:00:00Z'), n));
-  const S = { by: 'outlet', at: '' };
+  const S = { by: 'outlet', at: '', cat: '', q: '', last: null };
+  KC.heatView = (by) => { S.by = by; };
   const signed = (v) => (v >= 0 ? '+' : '−') + KC.fmt.pct0(Math.abs(v));
 
   function compact(v, units) {
@@ -4159,17 +4281,40 @@ table.heat .kc-up { color: var(--ok); } table.heat .kc-down { color: var(--bad);
     document.querySelectorAll('#heat-m button').forEach((b) => b.setAttribute('aria-checked', String((b.dataset.m === 'units') === units)));
     // date-filtered rows, all locations (the table itself is the location breakdown)
     const base = KC.filter(KC.rows() || [], { ...KC.params(), outlet: null, category: null, product: null });
+    // Follow the dashboard's Location / Category / Item filters: a chosen category or item opens the item breakdown
+    const gp = KC.params() || {};
+    const now = { c: gp.category || '', pr: gp.product || '', o: gp.outlet || '' };
+    const was = S.last || { c: '', pr: '', o: '' };
+    let jump = false;
+    if (now.o !== was.o) S.at = now.o;
+    if (now.c !== was.c) { S.cat = now.c; if (now.c) { S.by = 'item'; S.q = ''; } }
+    if (now.pr !== was.pr && now.pr) {
+      const hit = base.find((r) => r.product === now.pr && r.type === 'item');
+      S.by = 'item'; S.cat = now.c || (hit ? hit.category : ''); S.q = ''; jump = true;
+    }
+    if (!S.last || now.c !== was.c || now.pr !== was.pr) { const qi = $('heat-q'); if (qi) qi.value = S.q; }
+    S.last = now;
+    const selItem = now.pr;
     const outlets = [...new Set(base.map((r) => r.outlet))].sort();
     const atSel = $('heat-at');
     if (atSel.dataset.opts !== outlets.join('|')) { atSel.replaceChildren(new Option('All locations', ''), ...outlets.map((o) => new Option(o, o))); atSel.dataset.opts = outlets.join('|'); }
-    atSel.value = S.at; $('heat-at-wrap').hidden = S.by !== 'category';
-    const src = S.by === 'category' && S.at ? base.filter((r) => r.outlet === S.at) : base;
+    atSel.value = S.at; $('heat-at-wrap').hidden = S.by === 'outlet';
+    const isItem = S.by === 'item';
+    const catSel = $('heat-cat');
+    const cats = [...new Set(base.filter((r) => r.type === 'item').map((r) => r.category))].sort();
+    if (catSel.dataset.opts !== cats.join('|')) { catSel.replaceChildren(new Option('All categories', ''), ...cats.map((c) => new Option(c, c))); catSel.dataset.opts = cats.join('|'); }
+    if (S.cat && !cats.includes(S.cat)) S.cat = '';
+    catSel.value = S.cat; $('heat-cat-wrap').hidden = !isItem; $('heat-q').hidden = !isItem;
+    box.classList.toggle('tall', isItem);
+    let src = S.by !== 'outlet' && S.at ? base.filter((r) => r.outlet === S.at) : base;
+    if (isItem && S.cat) src = src.filter((r) => r.category === S.cat);
     if (!src.length) { box.replaceChildren(); $('heat-note').textContent = 'No sales for this selection.'; return; }
 
     const cmpB = !units && KC.cmpMode(base) === 'base';
     const val = (r) => (units ? (r.type === 'item' ? r.units : 0) : r.net);
     const cmp = (r) => (units ? (r.type === 'item' ? r.units : 0) : (!cmpB || r.type === 'item' ? r.net : 0));
-    const key = S.by === 'outlet' ? (r) => r.outlet : (r) => r.category;
+    const key = S.by === 'outlet' ? (r) => r.outlet : isItem ? (r) => r.product : (r) => r.category;
+    const catOf = new Map(); if (isItem) src.forEach((r) => { if (r.type === 'item' && !catOf.has(r.product)) catOf.set(r.product, r.category); });
     // every week from first to last, so a missing week shows as a gap
     const wkAll = [...new Set(base.map((r) => KC.weekOf(r.date)))].sort();
     const weeks = []; for (let w = wkAll[0]; w <= wkAll[wkAll.length - 1]; w = addDays(w, 7)) weeks.push(w);
@@ -4181,14 +4326,18 @@ table.heat .kc-up { color: var(--ok); } table.heat .kc-down { color: var(--bad);
       wk: d3.rollup(v, (x) => d3.sum(x, cmp), (r) => KC.weekOf(r.date)),
       best: (d3.greatest(d3.rollups(v.filter((r) => r.type === 'item'), (x) => d3.sum(x, (r) => r.net), (r) => r.product), (d) => d[1]) || [''])[0],
     }), key).sort((a, b) => b[1].total - a[1].total).filter((d) => d[1].total > 0);
-    const grand = d3.sum(groups, (d) => d[1].total) || 1;
+    const allGroups = groups;
+    const grandAll = d3.sum(allGroups, (d) => d[1].total) || 1;
+    const q = isItem ? S.q.trim().toLowerCase() : '';
+    const shownGroups = q ? groups.filter(([n]) => n.toLowerCase().includes(q)) : groups;
+    const grand = d3.sum(shownGroups, (d) => d[1].total) || 1;
     const fw = weeks.filter((w) => full.has(w));
     const k = fw.length >= 6 ? 3 : fw.length >= 4 ? 2 : 0;
 
     const tbl = document.createElement('table'); tbl.className = 'heat';
     const thead = tbl.createTHead().insertRow();
     const th = (t, cls, title) => { const e = document.createElement('th'); e.textContent = t; if (cls) e.className = cls; if (title) e.title = title; thead.appendChild(e); return e; };
-    th(S.by === 'outlet' ? 'Location' : 'Category', 'h-name');
+    th(S.by === 'outlet' ? 'Location' : isItem ? 'Item' : 'Category', 'h-name');
     th('Total', 'h-num', units ? 'Items sold in the selected dates' : 'Revenue in the selected dates, including add-ons');
     th('Share', 'h-num h-sm');
     weeks.forEach((w) => {
@@ -4197,15 +4346,17 @@ table.heat .kc-up { color: var(--ok); } table.heat .kc-down { color: var(--bad);
     });
     th('Recent', 'h-num', k ? 'Last ' + k + ' full weeks vs the ' + k + ' before' : 'Needs 4+ full weeks');
     const tb = tbl.createTBody();
-    groups.forEach(([name, g]) => {
+    if (!shownGroups.length) { const tr = tb.insertRow(); const c = tr.insertCell(); c.colSpan = weeks.length + 4; c.className = 'h-name'; c.style.color = 'var(--muted)'; c.textContent = 'No items match "' + S.q + '".'; }
+    shownGroups.forEach(([name, g]) => {
       const tr = tb.insertRow(); tr.tabIndex = 0;
-      tr.title = S.by === 'outlet' ? (g.best ? 'Best seller: ' + g.best + '. Click to filter the dashboard to ' + name + '.' : name) : 'Click to filter the dashboard to ' + name + '.';
-      const go = () => (S.by === 'outlet' ? KC.toggle('outlet', name) : dash.setParams({ category: KC.params().category === name ? null : name, product: null }));
+      tr.title = S.by === 'outlet' ? (g.best ? 'Best seller: ' + g.best + '. Click to filter the dashboard to ' + name + '.' : name) : isItem ? (catOf.get(name) || '') + '. Click to filter the dashboard to ' + name + '.' : 'Click to filter the dashboard to ' + name + '.';
+      const go = () => (S.by === 'outlet' ? KC.toggle('outlet', name) : isItem ? KC.toggle('product', name) : dash.setParams({ category: KC.params().category === name ? null : name, product: null }));
       tr.addEventListener('click', go); tr.addEventListener('keydown', (e) => { if (e.key === 'Enter') go(); });
       const td = (t, cls) => { const c = tr.insertCell(); c.textContent = t; if (cls) c.className = cls; return c; };
+      if (isItem && name === selItem) tr.classList.add('h-sel');
       td(name, 'h-name');
       td(units ? KC.fmt.n(g.total) : KC.fmt.usd(g.total), 'h-num');
-      td(g.total / grand < 0.005 ? '<1%' : KC.fmt.pct0(g.total / grand), 'h-num h-sm');
+      td(g.total / grandAll < 0.005 ? '<1%' : KC.fmt.pct0(g.total / grandAll), 'h-num h-sm');
       const vals = fw.map((w) => g.wk.get(w) || 0);
       const lo = d3.min(vals) || 0, hi = d3.max(vals) || 0;
       weeks.forEach((w) => {
@@ -4224,23 +4375,47 @@ table.heat .kc-up { color: var(--ok); } table.heat .kc-down { color: var(--bad);
       let mom = null;
       if (k) { const r = d3.mean(fw.slice(-k), (w) => g.wk.get(w) || 0), q = d3.mean(fw.slice(-2 * k, -k), (w) => g.wk.get(w) || 0); mom = q ? (r - q) / q : null; }
       const m = td(mom == null ? '' : signed(mom), 'h-num ' + (mom == null ? '' : mom >= 0.05 ? 'kc-up' : mom <= -0.05 ? 'kc-down' : ''));
-      if (mom != null && g.total / grand < 0.02) m.title = 'Small numbers, so the % can swing a lot';
+      if (mom != null && g.total / grandAll < 0.02) m.title = 'Small numbers, so the % can swing a lot';
+      g.mom = mom;
     });
     // total row
     const tf = tbl.createTFoot().insertRow();
     const tdf = (t, cls) => { const c = tf.insertCell(); c.textContent = t; if (cls) c.className = cls; return c; };
-    tdf('All', 'h-name'); tdf(units ? KC.fmt.n(grand) : KC.fmt.usd(grand), 'h-num'); tdf('100%', 'h-num h-sm');
-    weeks.forEach((w) => { const v = d3.sum(groups, (d) => d[1].wk.get(w) || 0); tdf(have.has(w) ? compact(v, units) : '–', 'h-cell' + (full.has(w) ? '' : ' h-part')); });
+    tdf(q ? 'All shown' : 'All', 'h-name'); tdf(units ? KC.fmt.n(grand) : KC.fmt.usd(grand), 'h-num'); tdf(q ? (grand / grandAll < 0.005 ? '<1%' : KC.fmt.pct0(grand / grandAll)) : '100%', 'h-num h-sm');
+    weeks.forEach((w) => { const v = d3.sum(shownGroups, (d) => d[1].wk.get(w) || 0); tdf(have.has(w) ? compact(v, units) : '–', 'h-cell' + (full.has(w) ? '' : ' h-part')); });
     tdf('');
     box.replaceChildren(tbl);
+    const selRow = tbl.querySelector('tr.h-sel');
+    if (selRow && jump) { const hh = tbl.tHead ? tbl.tHead.offsetHeight : 0; box.scrollTop = Math.max(0, selRow.offsetTop - hh - 8); }
     const seasons = new Set((KC.rows() || []).map((r) => KC.semester(r.date)));
     const sc = $('card-season'); if (sc) sc.hidden = seasons.size < 2;
     const notes = [];
-    notes.push('Darker = a stronger week for that ' + (S.by === 'outlet' ? 'location' : 'category') + '. The darkest cell in each row is its best week, outlined.');
+    notes.push('Darker = a stronger week for that ' + (S.by === 'outlet' ? 'location' : isItem ? 'item' : 'category') + '. The darkest cell in each row is its best week, outlined.' + (isItem ? ' Click an item to filter the whole dashboard to it.' : ''));
+    if (isItem && (now.c || now.pr)) notes.push('Showing ' + (S.cat ? 'the items in ' + S.cat : 'all items') + ' because ' + (now.pr ? now.pr + ' is chosen in the filters' : 'the ' + now.c + ' category filter is on') + (now.pr ? ' (highlighted).' : '.'));
     if (cmpB) notes.push('* Weekly cells use item prices so every week compares fairly: some weeks are missing add-on revenue. The Total column includes add-ons.');
     if (weeks.some((w) => !have.has(w))) notes.push('“–” means no file is loaded for that week.');
     $('heat-note').textContent = notes.join(' ');
-    $('heat-title').textContent = (S.by === 'outlet' ? 'Locations' : 'Categories' + (S.at ? ' at ' + S.at : '')) + ', ' + (units ? 'items sold' : 'sales') + ' week by week';
+    $('heat-title').textContent = (S.by === 'outlet' ? 'Locations' : (isItem ? 'Items' + (S.cat ? ' in ' + S.cat : '') : 'Categories') + (S.at ? ' at ' + S.at : '')) + ', ' + (units ? 'qty sold' : 'sales') + ' week by week';
+    // Insight line for items: who is rising and falling lately (enough volume only)
+    const ins = $('heat-ins');
+    if (isItem && k) {
+      const minAvg = units ? 5 : 20;
+      const scored = allGroups.map(([n, g]) => {
+        const r = d3.mean(fw.slice(-k), (w) => g.wk.get(w) || 0), pr = d3.mean(fw.slice(-2 * k, -k), (w) => g.wk.get(w) || 0);
+        return { n, r, pr, ch: pr ? (r - pr) / pr : null };
+      }).filter((d) => d.ch != null && Math.max(d.r, d.pr) >= minAvg);
+      const up = scored.filter((d) => d.ch >= 0.1).sort((a, b) => b.ch - a.ch).slice(0, 3);
+      const down = scored.filter((d) => d.ch <= -0.1).sort((a, b) => a.ch - b.ch).slice(0, 3);
+      const fmt1 = (d) => d.n + ' ' + signed(d.ch);
+      const top = allGroups[0];
+      const parts = [];
+      if (top) parts.push('Top seller: ' + top[0] + ' (' + (units ? KC.fmt.n(top[1].total) + ' sold' : KC.fmt.usd(top[1].total)) + ').');
+      if (up.length) parts.push('Rising: ' + up.map(fmt1).join(', ') + '.');
+      if (down.length) parts.push('Falling: ' + down.map(fmt1).join(', ') + '.');
+      if (!up.length && !down.length) parts.push('No item moved more than 10% lately.');
+      ins.textContent = parts.join(' ') + ' (Last ' + k + ' full weeks vs the ' + k + ' before.)';
+      ins.hidden = false;
+    } else { ins.hidden = true; }
   };
 
   function wire() {
@@ -4249,8 +4424,20 @@ table.heat .kc-up { color: var(--ok); } table.heat .kc-down { color: var(--bad);
     document.querySelectorAll('#heat-by button').forEach((b) => b.addEventListener('click', () => { S.by = b.dataset.by; redraw(); }));
     document.querySelectorAll('#heat-m button').forEach((b) => b.addEventListener('click', () => dash.setParams({ metric: b.dataset.m })));
     $('heat-at').addEventListener('change', (e) => { S.at = e.target.value; redraw(); });
+    $('heat-cat').addEventListener('change', (e) => { S.cat = e.target.value; redraw(); });
+    let qt; $('heat-q').addEventListener('input', (e) => { clearTimeout(qt); qt = setTimeout(() => { S.q = e.target.value; redraw(); }, 150); });
   }
   dash.onData(wire);
+  // Menu page shortcut to the items-by-week view
+  KC.openItemWeeks = () => { S.by = 'item'; if (KC.showTab) KC.showTab('weekly', true); setTimeout(() => { const c = $('card-heat'); if (c) c.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 120); };
+  // Dot on the filter button while a category, item, semester or custom date is chosen
+  dash.onData(() => {
+    const b = $('more-btn'); if (!b) return;
+    const p = KC.params ? KC.params() : {};
+    const n = ['category', 'product', 'season'].filter((k) => p[k]).length;
+    b.classList.toggle('has-filter', n > 0);
+    b.title = n ? 'More filters (' + n + ' on)' : 'More filters';
+  });
 })();
 
 </script>
@@ -4360,6 +4547,70 @@ table.heat .kc-up { color: var(--ok); } table.heat .kc-down { color: var(--bad);
     });
   }
   dash.onData(wire);
+})();
+
+</script>
+<script>
+// Palette picker: a few complete color themes (each with light and dark versions).
+// The choice is remembered in this browser only; it never changes what other viewers see.
+(function () {
+  const $ = (id) => document.getElementById(id);
+  const PALETTES = [
+    { id: 'ocean', name: 'Ocean', note: 'Blue, the original', sw: ['#3f6fe8', '#ef7a3c', '#1f9d63'] },
+    { id: 'saffron', name: 'Saffron', note: 'Warm orange and maroon', sw: ['#b4521a', '#8e3b46', '#2f8f6b'] },
+    { id: 'leaf', name: 'Leaf', note: 'Fresh green and amber', sw: ['#23794a', '#d9821f', '#3b6fb6'] },
+    { id: 'plum', name: 'Plum', note: 'Purple and pink', sw: ['#6a42c2', '#d23f78', '#1f9d8a'] },
+    { id: 'slate', name: 'Slate', note: 'Calm grey and teal', sw: ['#33475b', '#0f8a7e', '#d9822a'] },
+  ];
+  const root = document.documentElement;
+  const current = () => root.getAttribute('data-palette') || 'ocean';
+
+  function apply(id) {
+    if (id === 'ocean') root.removeAttribute('data-palette'); else root.setAttribute('data-palette', id);
+    try { localStorage.setItem('kc.palette', id); } catch (e) { /* storage unavailable: still applies for this visit */ }
+    if (window.KCSITE && window.KCSITE.fire) window.KCSITE.fire(); // redraw charts that read colors when drawing
+    mark();
+  }
+  function mark() {
+    document.querySelectorAll('#palette-menu [role="menuitemradio"]').forEach((b) => b.setAttribute('aria-checked', String(b.dataset.p === current())));
+  }
+
+  function build() {
+    const btn = $('palette-btn'), menu = $('palette-menu');
+    if (!btn || !menu || menu.childElementCount) return;
+    const h = document.createElement('div'); h.className = 'pm-head'; h.textContent = 'Color palette';
+    menu.appendChild(h);
+    PALETTES.forEach((p) => {
+      const b = document.createElement('button'); b.type = 'button'; b.setAttribute('role', 'menuitemradio'); b.dataset.p = p.id;
+      const sw = document.createElement('span'); sw.className = 'pm-sw'; sw.setAttribute('aria-hidden', 'true');
+      p.sw.forEach((c) => { const i = document.createElement('i'); i.style.background = c; sw.appendChild(i); });
+      const t = document.createElement('span'); t.className = 'pm-txt';
+      const n = document.createElement('b'); n.textContent = p.name;
+      const s = document.createElement('small'); s.textContent = p.note;
+      t.append(n, s);
+      const ck = document.createElement('span'); ck.className = 'pm-ck'; ck.setAttribute('aria-hidden', 'true'); ck.textContent = '✓';
+      b.append(sw, t, ck);
+      b.addEventListener('click', () => { apply(p.id); close(); btn.focus(); });
+      menu.appendChild(b);
+    });
+    const f = document.createElement('div'); f.className = 'pm-foot'; f.textContent = 'Saved in this browser. Light and dark both follow the palette.';
+    menu.appendChild(f);
+    mark();
+    const open = () => { menu.hidden = false; btn.setAttribute('aria-expanded', 'true'); const sel = menu.querySelector('[aria-checked="true"]'); (sel || menu.querySelector('button')).focus(); };
+    function close() { menu.hidden = true; btn.setAttribute('aria-expanded', 'false'); }
+    btn.addEventListener('click', (e) => { e.stopPropagation(); if (menu.hidden) open(); else close(); });
+    document.addEventListener('click', (e) => { if (!menu.hidden && !menu.contains(e.target) && e.target !== btn) close(); });
+    document.addEventListener('keydown', (e) => {
+      if (menu.hidden) return;
+      const items = [...menu.querySelectorAll('button')];
+      const i = items.indexOf(document.activeElement);
+      if (e.key === 'Escape') { close(); btn.focus(); }
+      else if (e.key === 'ArrowDown') { e.preventDefault(); items[(i + 1) % items.length].focus(); }
+      else if (e.key === 'ArrowUp') { e.preventDefault(); items[(i - 1 + items.length) % items.length].focus(); }
+    });
+  }
+  build();
+  if (window.dash) dash.onData(build);
 })();
 
 </script>
