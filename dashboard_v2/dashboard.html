@@ -3120,7 +3120,7 @@ table.heat tbody tr.h-sel td.h-name { color: var(--primary); font-weight: 600; }
   const modeEl = $('ai-mode');
   function setMode() {
     modeEl.dataset.on = String(useClaude);
-    modeEl.textContent = useClaude ? 'Answering with Claude, using your Claude account' : 'Answering with the built-in analyst';
+    modeEl.textContent = useClaude ? 'Answering with Claude, using your Claude account' : 'Answers come straight from your sales data';
   }
   setMode();
   try {
@@ -3515,9 +3515,11 @@ table.heat tbody tr.h-sel td.h-name { color: var(--primary); font-weight: 600; }
     // overview (default)
     const wt = KC.weekTable(rows, 'revenue').filter((w) => w.full);
     const best3 = items.slice().sort((a, b) => b.net - a.net).slice(0, 3).map((d) => d.key);
-    P('Here\'s the big picture' + where + ': ', ['b', KC.fmt.usd(t.net)], ' in sales from ' + KC.fmt.n(t.units) + ' items' + (wt.length ? ', or about ' + KC.fmt.usd(d3.mean(wt, (w) => w.net)) + ' in a typical week.' : '.'));
+    const vague = !/total|how much|overview|summary|insight|sales|revenue|big picture|how are we|how('re| are) we doing|doing/.test(ql);
+    if (vague) P('I\'m not sure I caught that, so here\'s the overall picture instead.');
+    P((vague ? 'Overall' : 'Here\'s the big picture') + where + ': ', ['b', KC.fmt.usd(t.net)], ' in sales from ' + KC.fmt.n(t.units) + ' items' + (wt.length ? ', or about ' + KC.fmt.usd(d3.mean(wt, (w) => w.net)) + ' in a typical week.' : '.'));
     P('Your best sellers are ' + names(best3) + '. ' + (wt.length >= 2 ? 'The latest full week came in at ' + KC.fmt.usd(wt[wt.length - 1].net) + '.' : ''));
-    if (!/total|how much|overview|summary|insight|sales|revenue/.test(ql)) P('If you meant something more specific, try naming an item, a location, a weekday or "add-ons".');
+    if (vague) { P('Try asking in a different way, naming an item, a location, a day or a week. For example:'); blocks.push({ chips: chipQs() }); }
     return blocks;
   }
 
@@ -3528,6 +3530,7 @@ table.heat tbody tr.h-sel td.h-name { color: var(--primary); font-weight: 600; }
       if (b.list) { const ul = document.createElement('ul'); b.list.forEach((x) => { const li = document.createElement('li'); inline(li, x); ul.appendChild(li); }); el.appendChild(ul); }
       if (b.table) el.appendChild(tableBlock(b.table.head, b.table.rows, b.table.num));
       if (b.chart) chartBlock(el, b.chart);
+      if (b.chips) { const box = document.createElement('div'); box.className = 'kc-chips'; box.style.marginTop = '6px'; b.chips.forEach((q) => { const c = document.createElement('button'); c.type = 'button'; c.className = 'kc-chip'; c.textContent = q; c.addEventListener('click', () => KC.ask && KC.ask(q)); box.appendChild(c); }); el.appendChild(box); }
     }
   }
 
@@ -3558,6 +3561,82 @@ table.heat tbody tr.h-sel td.h-name { color: var(--primary); font-weight: 600; }
     refused: 'Claude could not answer that. Try rephrasing.',
   };
 
+  // ---------- friendly conversation layer for the built-in analyst
+  let lastQ = '';
+  const viewer = () => window.KC_ROLE === 'viewer';
+  const chipQs = () => (viewer()
+    ? ['What sold most last week?', 'How did sales do last week?', 'What is our busiest day?', 'Which location sells the most?']
+    : ['What sold most last week?', 'How did sales do last week?', 'What is our busiest day?', 'Which items should we consider dropping?', 'What do people add to their bowls?']);
+  function snapshot(rows) {
+    const wt = KC.weekTable(rows, 'revenue').filter((w) => w.full);
+    const w = wt[wt.length - 1];
+    if (!w) return '';
+    const ch = w.wow == null ? '' : Math.abs(w.wow) < 0.02 ? ', about the same as the week before' : (w.wow > 0 ? ', up ' : ', down ') + KC.fmt.pct0(Math.abs(w.wow)) + ' on the week before';
+    return 'The last full week (' + KC.weekLabel(w.key) + ') brought in ' + KC.fmt.usd(w.net) + ch + (w.top ? ', and ' + w.top + ' was the top seller.' : '.');
+  }
+  function smallTalk(q, rows) {
+    const t = q.toLowerCase().replace(/[’]/g, "'").replace(/[!?.,:;)(]+/g, ' ').replace(/\s+/g, ' ').trim();
+    if (!t) return null;
+    const short = t.split(' ').length <= 6;
+    const dataWord = /sale|sold|revenue|item|week|day|top|best|worst|compare|location|outlet|market|bowl|pizza|lassi|drink|how much|how many|trend|busiest|drop|keep|add|price|money|profit|prep|category|semester|month|today|yesterday/.test(t);
+    const hr = new Date().getHours();
+    const tod = hr < 12 ? 'Good morning' : hr < 17 ? 'Good afternoon' : 'Good evening';
+    if (/^(hi+|hello+|hey+|hiya|howdy|yo|namaste|hare krishna|haribol|good (morning|afternoon|evening)|greetings|sup|what'?s up)( there| team| bot| ai| friend)?( |$)/.test(t) && short && !dataWord) {
+      const snap = snapshot(rows);
+      return [{ p: ['Hi! ' + tod + '. ' + (snap ? snap + ' ' : '') + 'What would you like to know?'] }, { chips: chipQs() }];
+    }
+    if (/^(how are you|how'?s it going|how are things|how do you do)/.test(t) && !dataWord) {
+      const snap = snapshot(rows);
+      return [{ p: ['Doing well, thanks for asking! ' + (snap ? 'Here\'s the latest: ' + snap.charAt(0).toLowerCase() + snap.slice(1) : '') + ' Anything you\'d like me to dig into?'] }, { chips: chipQs() }];
+    }
+    if (/^(thanks?|thank you|thx|ty|great|awesome|cool|nice|perfect|got it|ok(ay)?|alright|super|wonderful|good|helpful|that helps)( so much| a lot| you| thanks| very much)*$/.test(t)) {
+      return [{ p: [/^(ok|okay|alright|got it)/.test(t) ? 'Sounds good. Ask me anything else whenever you like.' : 'You\'re welcome! Happy to help. Anything else you\'d like to check?'] }, { chips: chipQs().slice(0, 3) }];
+    }
+    if (/^(bye|goodbye|see you|see ya|later|good night|that'?s all|that is all|nothing else|no thanks?|nope)( for now| thanks?)?$/.test(t)) {
+      return [{ p: ['Bye for now! I\'m here whenever you want to check on sales.'] }];
+    }
+    if (/^(who are you|what are you|what can you do|what do you do|help|how do i use (this|you)|what can i ask( you)?|what should i ask|how does this work|menu|options)$/.test(t)) {
+      const can = viewer()
+        ? ['Sales and revenue for any week, day or month', 'Top items and how a single item is doing', 'Which locations sell the most, and comparisons', 'Busiest days and weekly trends']
+        : ['Sales and revenue for any week, day or month', 'Top items, how a single item is doing, and what to keep or drop', 'Comparing locations, busiest days and weekly trends', 'What people add to their bowls, and prep amounts'];
+      return [{ p: ['I\'m your sales helper for Kalachandji\'s campus locations. I read the same data as the dashboard, so you can ask in plain words. I can tell you about:'] }, { list: can }, { p: ['You can also follow up, like "what about JSOM?" or "and last week?". Try one of these:'] }, { chips: chipQs() }];
+    }
+    if (/^(yes|yeah|yep|sure|please|go ahead|no|nah)$/.test(t)) {
+      return [{ p: ['Got it. What would you like me to look at? Here are some ideas:'] }, { chips: chipQs() }];
+    }
+    return null;
+  }
+  // "what about JSOM?" / "and last week?" reuse the previous question with the new place, item or time.
+  const esc = (x) => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const PERIOD_RE = /\b(this|last|past|previous|prior)\s+(\d+\s+)?(days?|weeks?|months?|semester|year)\b|\b(today|yesterday|this week|last week)\b|\bin\s+(january|february|march|april|may|june|july|august|september|october|november|december|sept)\b|\b(january|february|march|april|june|july|august|september|october|november|december|sept)\b|\b\d{1,2}\/\d{1,2}(\/\d{2,4})?\b/g;
+  function followUp(q, rows) {
+    if (!lastQ) return q;
+    const ql = q.toLowerCase().replace(/[’]/g, "'").replace(/[?!.]+$/, '').trim();
+    const lead = /^(and|also|what about|how about|same for|same but|now|ok(ay)?,? (and|what about|how about)|and what about|and how about)\b[\s,]*/;
+    const rest = ql.replace(lead, '');
+    const pad = ' ' + rest + ' ';
+    const ent = findEntities(pad, rows);
+    const per = KC.parsePeriod(pad, rows);
+    const has = ent.outlets.length || ent.products.length || ent.cats.length || ent.days.length || per;
+    if (!has) return q;
+    const words = rest.split(/\s+/).filter(Boolean).length;
+    const intent = /\b(top|best|worst|how|what|which|compare|busiest|slowest|sales|revenue|sold|units|drop|keep|trend|add|prep|why|show|list|total)\b/.test(rest.replace(PERIOD_RE, ''));
+    if (!(lead.test(ql) || (words <= 3 && !intent))) return q;
+    let prev = ' ' + lastQ.toLowerCase().replace(/[’]/g, "'") + ' ';
+    const pe = findEntities(prev, rows);
+    if (ent.outlets.length) pe.outlets.forEach((o) => {
+      const l = o.toLowerCase(); const sh = l.replace(/^market (at )?/, '').replace(/ - .*/, '');
+      [l, sh, l.replace(/'/g, ''), sh.split(' ').pop(), 'kalachandji', 'kalachanji', 'main outlet', 'main counter'].filter((a) => a.length >= 3).forEach((a) => { prev = prev.replace(new RegExp('\\b(at |in |for )?' + esc(a) + "('s)?\\b", 'g'), ' '); });
+    });
+    if (ent.products.length || ent.cats.length) {
+      pe.products.forEach((x) => { prev = prev.replace(new RegExp(esc(x.toLowerCase()), 'g'), ' '); });
+      pe.cats.forEach((x) => { const l = x.toLowerCase(); [l, l.replace(/s$/, ''), l.replace(/ \(.*\)/, '')].forEach((a) => { prev = prev.replace(new RegExp('\\b' + esc(a) + '\\b', 'g'), ' '); }); });
+    }
+    if (ent.days.length) KC.DOW.forEach((d) => { prev = prev.replace(new RegExp('\\b(on )?(' + d.toLowerCase() + '|' + d.slice(0, 3).toLowerCase() + ')s?\\b', 'g'), ' '); });
+    if (per) prev = prev.replace(PERIOD_RE, ' ');
+    return (prev.replace(/\s+/g, ' ').trim().replace(/[?]$/, '') + ' ' + rest).trim();
+  }
+
   async function ask(q) {
     q = String(q || '').trim();
     if (!q || busy) return;
@@ -3570,7 +3649,9 @@ table.heat tbody tr.h-sel td.h-name { color: var(--primary); font-weight: 600; }
     input.value = '';
     const a = bubble('assistant');
     if (!useClaude || !sample) {
-      renderBlocks(a, local(q, rows, p));
+      const st = smallTalk(q, rows);
+      if (st) renderBlocks(a, st);
+      else { const qq = followUp(q, rows); renderBlocks(a, local(qq, rows, p)); lastQ = qq; }
       a.scrollIntoView({ block: 'nearest' });
       return;
     }
@@ -4759,7 +4840,7 @@ table.heat tbody tr.h-sel td.h-name { color: var(--primary); font-weight: 600; }
   const title = document.getElementById('page-title');
   if (title) new MutationObserver(() => { if (title.textContent === 'Menu & add-ons') title.textContent = 'Menu'; }).observe(title, { childList: true, characterData: true, subtree: true });
   // Ask AI for visitors: answer from the sales they can see, decline admin-only topics.
-  const ADMIN_Q = /add-?ons?|\bextras?\b|upsell|attach|combo|curr(y|ies)|\bbases?\b|\brice\b|\bnaan\b|upgrade|premium|topping|\bprep\b|prepar|stock|forecast|par level|how (much|many)\b.*\b(should|to) (we )?(make|order|cook|prepare)\b|\badd(ed|s|ing)? (to|on)\b|what .*\badd\b|\bdrop\b|\bkeep\b|\bcut\b|remove|verdict|promote|protect|pric(e|ing) (test|increase|rise|change)|raise .*price|profit|margin|\bcosts?\b|food cost|discount|\bfees?\b|\btax\b|accountant|\bcpa\b|statement|ideas?\b|grow (our |the )?sales|improve|recommend|strategy|insight|upload/;
+  const ADMIN_Q = /add-?ons?|\bextras?\b|upsell|attach|combo|curr(y|ies)|\bbases?\b|\brice\b|\bnaan\b|upgrade|premium|topping|\bprep\b|prepar|stock|forecast|par level|how (much|many)\b.*\b(should|to) (we )?(make|order|cook|prepare)\b|\badd(ed|s|ing)? (to|on)\b|what .*\badd\b|\bdrop(s|ped|ping)?\b|\bkeep(s|ing)?\b|\b(cut|remove|discontinue|get rid of)\b.*\b(items?|menu|products?)\b|\bcut\b|remove|verdict|promote|protect|pric(e|ing) (test|increase|rise|change)|raise .*price|profit|margin|\bcosts?\b|food cost|discount|\bfees?\b|\btax\b|accountant|\bcpa\b|statement|ideas?\b|grow (our |the )?sales|improve|recommend|strategy|insight|upload/;
   KC.chatGuard = function (ql) {
     if (!ADMIN_Q.test(ql)) return null;
     return [
