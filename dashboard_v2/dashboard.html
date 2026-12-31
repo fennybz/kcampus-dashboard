@@ -2253,7 +2253,7 @@ table.heat tbody tr.h-sel td.h-name { color: var(--primary); font-weight: 600; }
   $('kc-cat').addEventListener('change', (e) => set({ category: e.target.value || null, product: null }));
   $('kc-item').addEventListener('change', (e) => set({ product: e.target.value || null }));
   $('kc-season').addEventListener('change', (e) => set({ season: e.target.value || null }));
-  document.querySelectorAll('.kc-seg button').forEach((b) => b.addEventListener('click', () => set({ metric: b.dataset.metric })));
+  document.querySelectorAll('.kc-seg button').forEach((b) => b.addEventListener('click', () => set({ metric: b.dataset.metric, homeMetric: b.dataset.metric })));
   [['kc-food', 'foodCost'], ['kc-fees', 'fees']].forEach(([id, name]) => {
     const el = $(id);
     el.addEventListener('change', () => { const v = +el.value; if (el.value !== '' && isFinite(v) && v >= 0 && v <= 100) set({ [name]: v }); });
@@ -2942,14 +2942,14 @@ table.heat tbody tr.h-sel td.h-name { color: var(--primary); font-weight: 600; }
     btn.addEventListener('click', () => { const open = form.hidden; form.hidden = !open; btn.setAttribute('aria-expanded', String(open)); if (open) { inp.value = dash.params().target || ''; inp.focus(); } });
     form.addEventListener('submit', (e) => { e.preventDefault(); const v = Number(inp.value); dash.setParams({ target: v > 0 ? v : null }); form.hidden = true; btn.setAttribute('aria-expanded', 'false'); });
     $('g-target-clear').addEventListener('click', () => { dash.setParams({ target: null }); form.hidden = true; btn.setAttribute('aria-expanded', 'false'); });
-    document.querySelectorAll('#h-metric button').forEach((b) => b.addEventListener('click', () => dash.setParams({ homeMetric: b.dataset.m })));
+    document.querySelectorAll('#h-metric button').forEach((b) => b.addEventListener('click', () => dash.setParams({ metric: b.dataset.m, homeMetric: b.dataset.m })));
   }
 
   KC.drawHome = function (rows, p, all) {
     wire();
     const raw = dash.params() || {};
     const target = Number(raw.target) > 0 ? Number(raw.target) : null;
-    const m = raw.homeMetric === 'units' ? 'units' : 'revenue';
+    const m = raw.metric === 'units' ? 'units' : 'revenue'; // one Revenue / Items sold setting for every page
     document.querySelectorAll('#h-metric button').forEach((b) => b.setAttribute('aria-checked', String(b.dataset.m === m)));
     const scope = (all || rows).filter((r) => (!p.outlet || r.outlet === p.outlet) && (!p.category || r.category === p.category));
     const info = latest(scope);
