@@ -272,6 +272,7 @@ body { font-family: var(--font); margin: 0; }
 .kc { gap: 22px !important; }
 .kc-grid { gap: 20px !important; }
 .tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px; margin-bottom: 20px; }
+.tiles.units #t-items { order: -1; }
 .tile { background: var(--panel); border-radius: 18px; padding: 18px 20px; box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 10px; min-width: 0; }
 .t-top { display: flex; align-items: center; gap: 10px; color: var(--muted); font-size: .88rem; }
 .t-ico { width: 38px; height: 38px; border-radius: 12px; display: grid; place-items: center; flex: none; }
@@ -2143,6 +2144,7 @@ table.heat tbody tr.h-sel td.h-name { color: var(--primary); font-weight: 600; }
     const H = o.height || 260, W = Math.max(240, el.clientWidth || 300);
     const svg = d3.select(el).append('svg').attr('width', '100%').attr('height', H).attr('viewBox', `0 0 ${W} ${H}`);
     const bf = o.barFmt || KC.fmt.usd, lf = o.lineFmt || KC.fmt.n;
+    const bc = o.barColor || C.series(0), lc = o.lineColor || C.series(1);
     const yb = d3.scaleLinear([0, Math.max(d3.max(data, (d) => d.bar) || 1, o.ref || 0) * 1.1], [H - 24, 12]).nice();
     const yl = d3.scaleLinear([0, (d3.max(data, (d) => d.line) || 1) * 1.1], [H - 24, 12]).nice();
     const bt = yb.ticks(4), lt = yl.ticks(4);
@@ -2150,8 +2152,8 @@ table.heat tbody tr.h-sel td.h-name { color: var(--primary); font-weight: 600; }
     const rw = d3.max(lt, (t) => C.textW(svg, (o.lineAxis || lf)(t), 'kc-tick')) + 10;
     const x = d3.scaleBand(d3.range(data.length), [lw, W - rw]).padding(0.25);
     svg.append('g').selectAll('line').data(bt).join('line').attr('class', 'kc-grid-line').attr('x1', lw).attr('x2', W - rw).attr('y1', (t) => yb(t)).attr('y2', (t) => yb(t));
-    svg.append('g').selectAll('text').data(bt).join('text').attr('class', 'kc-tick').attr('x', lw - 8).attr('y', (t) => yb(t)).attr('dy', '0.35em').attr('text-anchor', 'end').style('fill', C.series(0)).text(o.barAxis || bf);
-    svg.append('g').selectAll('text').data(lt).join('text').attr('class', 'kc-tick').attr('x', W - rw + 8).attr('y', (t) => yl(t)).attr('dy', '0.35em').style('fill', C.series(1)).text(o.lineAxis || lf);
+    svg.append('g').selectAll('text').data(bt).join('text').attr('class', 'kc-tick').attr('x', lw - 8).attr('y', (t) => yb(t)).attr('dy', '0.35em').attr('text-anchor', 'end').style('fill', bc).text(o.barAxis || bf);
+    svg.append('g').selectAll('text').data(lt).join('text').attr('class', 'kc-tick').attr('x', W - rw + 8).attr('y', (t) => yl(t)).attr('dy', '0.35em').style('fill', lc).text(o.lineAxis || lf);
     const lws = data.map((d) => C.textW(svg, d.label, 'kc-tick'));
     const step = Math.max(1, Math.ceil((d3.max(lws) + 8) / x.step()));
     svg.append('g').selectAll('text').data(data).join('text').attr('class', 'kc-tick').attr('x', (d, i) => x(i) + x.bandwidth() / 2).attr('y', H - 6).attr('text-anchor', 'middle').text((d, i) => (i % step === 0 ? d.label : ''));
@@ -2159,12 +2161,12 @@ table.heat tbody tr.h-sel td.h-name { color: var(--primary); font-weight: 600; }
     const bw = Math.min(x.bandwidth(), 40);
     svg.append('g').selectAll('rect').data(data).join('rect')
       .attr('x', (d, i) => x(i) + (x.bandwidth() - bw) / 2).attr('width', bw).attr('y', (d) => yb(d.bar)).attr('height', (d) => Math.max(1, yb(0) - yb(d.bar))).attr('rx', 4)
-      .attr('fill', (d) => (d.faded ? C.muted : C.series(0)))
-      .on('mousemove', (evt, d) => tip.show(evt, d.full || d.label, d.tip || [{ color: C.series(0), text: (o.barName || '') + ' ' + bf(d.bar) }, { color: C.series(1), text: (o.lineName || '') + ' ' + lf(d.line) }]))
+      .attr('fill', (d) => (d.faded ? C.muted : bc))
+      .on('mousemove', (evt, d) => tip.show(evt, d.full || d.label, d.tip || [{ color: bc, text: (o.barName || '') + ' ' + bf(d.bar) }, { color: lc, text: (o.lineName || '') + ' ' + lf(d.line) }]))
       .on('mouseleave', () => tip.hide());
-    svg.append('path').datum(data).attr('fill', 'none').attr('stroke', C.series(1)).attr('stroke-width', 2).attr('stroke-linejoin', 'round').attr('stroke-linecap', 'round')
+    svg.append('path').datum(data).attr('fill', 'none').attr('stroke', lc).attr('stroke-width', 2).attr('stroke-linejoin', 'round').attr('stroke-linecap', 'round')
       .attr('d', d3.line().x((d, i) => x(i) + x.bandwidth() / 2).y((d) => yl(d.line)));
-    svg.append('g').selectAll('circle').data(data).join('circle').attr('cx', (d, i) => x(i) + x.bandwidth() / 2).attr('cy', (d) => yl(d.line)).attr('r', 3.5).attr('fill', C.series(1)).attr('pointer-events', 'none');
+    svg.append('g').selectAll('circle').data(data).join('circle').attr('cx', (d, i) => x(i) + x.bandwidth() / 2).attr('cy', (d) => yl(d.line)).attr('r', 3.5).attr('fill', lc).attr('pointer-events', 'none');
     svg.append('line').attr('class', 'kc-axis-line').attr('x1', lw).attr('x2', W - rw).attr('y1', yb(0)).attr('y2', yb(0));
     if (o.ref) {
       const gy = yb(o.ref);
@@ -2973,18 +2975,29 @@ table.heat tbody tr.h-sel td.h-name { color: var(--primary); font-weight: 600; }
     if (ref.length >= 3) {
       const nextKey = addDays(info.L.key, 7), lastAny = info.wt[info.wt.length - 1];
       const forKey = lastAny && !lastAny.full && lastAny.key === nextKey ? nextKey : nextKey;
-      const est = d3.mean(ref, (w) => w.net), lo = d3.min(ref, (w) => w.net), hi = d3.max(ref, (w) => w.net);
+      const rv = (w) => (m === 'units' ? w.units : w.net);
+      const est = d3.mean(ref, rv), lo = d3.min(ref, rv), hi = d3.max(ref, rv);
       const note = breakNote(forKey);
-      tile('t-week', est, KC.fmt.big$, 'Next week (estimate)', { text: note || ('likely ' + compact$(lo) + '–' + compact$(hi)), dir: note ? 'down' : '', title: 'Average of the last ' + ref.length + ' full weeks, for the week of ' + KC.weekLabel(forKey) + '. The range is the lowest and highest of those weeks.' }, null);
+      const cf = m === 'units' ? (v) => KC.fmt.bigN(v) : compact$;
+      tile('t-week', est, m === 'units' ? KC.fmt.bigN : KC.fmt.big$, m === 'units' ? 'Next week, items (estimate)' : 'Next week (estimate)', { text: note || ('likely ' + cf(lo) + '–' + cf(hi)), dir: note ? 'down' : '', title: 'Average of the last ' + ref.length + ' full weeks, for the week of ' + KC.weekLabel(forKey) + '. The range is the lowest and highest of those weeks.' }, null);
     } else {
-      const avgW = full.length ? d3.mean(full, (w) => w.net) : null;
-      tile('t-week', avgW, KC.fmt.big$, 'Average week', { text: full.length + ' full weeks' }, null);
+      const avgW = full.length ? d3.mean(full, (w) => (m === 'units' ? w.units : w.net)) : null;
+      tile('t-week', avgW, m === 'units' ? KC.fmt.bigN : KC.fmt.big$, 'Average week', { text: full.length + ' full weeks' }, null);
     }
 
     // Weekly revenue + items, with the target line when one is set
-    C.combo($('h-weekly'), wt.map((w) => ({ label: KC.fmt.dateShort(w.key), full: 'Week of ' + KC.weekLabel(w.key) + (w.full ? '' : ' (part week)'), bar: w.net, line: w.units, faded: !w.full,
+    const U = m === 'units';
+    const tilesEl = document.querySelector('#home .tiles'); if (tilesEl) tilesEl.classList.toggle('units', U);
+    const wcard = $('h-weekly').closest('.kc-card');
+    if (wcard) {
+      const h = wcard.querySelector('.card-head h3'); if (h) h.textContent = U ? 'Weekly items sold' : 'Weekly sales';
+      const lg = wcard.querySelector('.kc-legend');
+      if (lg) lg.innerHTML = U ? '<span><i class="kc-sw" style="background:var(--s2)"></i>Items sold</span><span><i class="kc-sw" style="background:var(--s1);border-radius:50%"></i>Revenue</span>' : '<span><i class="kc-sw" style="background:var(--s1)"></i>Revenue</span><span><i class="kc-sw" style="background:var(--s2);border-radius:50%"></i>Items sold</span>';
+    }
+    C.combo($('h-weekly'), wt.map((w) => ({ label: KC.fmt.dateShort(w.key), full: 'Week of ' + KC.weekLabel(w.key) + (w.full ? '' : ' (part week)'), bar: U ? w.units : w.net, line: U ? w.net : w.units, faded: !w.full,
       tip: [{ color: 'var(--s1)', text: 'Revenue ' + KC.fmt.usd(w.net) + (target && w.full ? ' (' + KC.fmt.pct0(w.net / target) + ' of target)' : '') }, { color: 'var(--s2)', text: 'Items sold ' + KC.fmt.n(w.units) }] })),
-      { barFmt: KC.fmt.usd, barAxis: compact$, lineFmt: KC.fmt.n, height: 280, ref: target, refLabel: target ? 'Target ' + compact$(target) : '' });
+      U ? { barFmt: KC.fmt.n, barAxis: KC.fmt.n, lineFmt: KC.fmt.usd, lineAxis: compact$, height: 280, barColor: 'var(--s2)', lineColor: 'var(--s1)' }
+        : { barFmt: KC.fmt.usd, barAxis: compact$, lineFmt: KC.fmt.n, height: 280, ref: target, refLabel: target ? 'Target ' + compact$(target) : '' });
 
     const val = (d) => (m === 'units' ? d.units : d.net);
     const vf = m === 'units' ? KC.fmt.n : KC.fmt.usd;
